@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { BUSINESS_CONTACT } from "@/data/siteContent";
 
 interface BrandLogoProps {
   variant?: "dark" | "light";
@@ -8,8 +9,8 @@ interface BrandLogoProps {
 }
 
 /**
- * Isolated brand logo component rendering the official Vrindavan Properties
- * asset at /public/logo.png without altering its proportions or colors.
+ * Brand logo component rendering the official Vrindavan Properties asset
+ * at /public/logo.jpeg without altering its original aspect ratio or colors.
  */
 export function BrandLogo({
   variant = "dark",
@@ -32,7 +33,7 @@ export function BrandLogo({
         }`}
       >
         <Image
-          src="/logo.png"
+          src="/logo.jpeg"
           alt="Vrindavan Properties — Your Goal, Our Expertise"
           width={1280}
           height={1280}
@@ -51,7 +52,7 @@ export function BrandLogo({
             isLight ? "text-white" : "text-navy"
           }`}
         >
-          Vrindavan Properties
+          {BUSINESS_CONTACT.brandName}
         </span>
         {showTagline && (
           <span
@@ -59,7 +60,7 @@ export function BrandLogo({
               isLight ? "text-gold-light" : "text-gold"
             }`}
           >
-            Your Goal, Our Expertise
+            {BUSINESS_CONTACT.tagline}
           </span>
         )}
       </span>

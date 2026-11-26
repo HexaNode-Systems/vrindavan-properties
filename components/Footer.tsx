@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
-import { CONTACT_PLACEHOLDERS, NAV_LINKS } from "@/data/siteContent";
+import { BUSINESS_CONTACT, NAV_LINKS } from "@/data/siteContent";
 
 const SECONDARY_LINKS = [
   { label: "Property Categories", href: "#categories" },
@@ -19,10 +19,10 @@ export function Footer() {
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/75">
               Dedicated to helping individuals, families, and businesses
               navigate residential, commercial, plot, and investment properties
-              with transparency and care.
+              with transparency and personalized guidance.
             </p>
             <p className="mt-4 text-xs tracking-[0.18em] text-gold-light uppercase">
-              Your Goal, Our Expertise
+              {BUSINESS_CONTACT.tagline}
             </p>
           </div>
 
@@ -56,35 +56,44 @@ export function Footer() {
 
           <div className="lg:col-span-4">
             <h3 className="text-xs font-semibold tracking-[0.2em] text-gold-light uppercase">
-              Contact Information (Placeholders)
+              Contact Information
             </h3>
-            <ul className="mt-4 space-y-3 text-sm text-white/75">
+            <ul className="mt-4 space-y-4 text-sm text-white/80">
               <li>
                 <span className="block text-xs font-medium text-white/50 uppercase">
-                  Address
+                  Office Address
                 </span>
-                <span>{CONTACT_PLACEHOLDERS.address}</span>
+                <address className="mt-1 not-italic leading-relaxed">
+                  {BUSINESS_CONTACT.addressLines.map((line) => (
+                    <span key={line} className="block">
+                      {line}
+                    </span>
+                  ))}
+                </address>
               </li>
               <li>
                 <span className="block text-xs font-medium text-white/50 uppercase">
                   Phone
                 </span>
-                <span>{CONTACT_PLACEHOLDERS.phone}</span>
+                <a
+                  href={BUSINESS_CONTACT.phoneHref}
+                  className="mt-1 inline-block font-medium text-white transition-colors hover:text-gold-light"
+                >
+                  {BUSINESS_CONTACT.phoneDisplay}
+                </a>
               </li>
               <li>
                 <span className="block text-xs font-medium text-white/50 uppercase">
-                  Email
+                  WhatsApp
                 </span>
-                <span>{CONTACT_PLACEHOLDERS.email}</span>
-              </li>
-              <li>
-                <span className="block text-xs font-medium text-white/50 uppercase">
-                  Social Channels
-                </span>
-                <span className="text-xs text-white/60">
-                  Official social links will appear here once verified URLs are
-                  available.
-                </span>
+                <a
+                  href={BUSINESS_CONTACT.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1.5 inline-flex items-center gap-2 rounded-sm border border-gold/45 bg-white/5 px-4 py-2 text-xs font-semibold tracking-wide text-gold-light transition-colors hover:border-gold hover:bg-white/10 hover:text-white"
+                >
+                  Chat on WhatsApp
+                </a>
               </li>
             </ul>
           </div>
@@ -93,8 +102,8 @@ export function Footer() {
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/60 sm:flex-row sm:items-center">
           <p>&copy; 2026 Vrindavan Properties. All rights reserved.</p>
           <p>
-            Sample showcase cards and placeholder contact details are shown
-            until verified business data is supplied.
+            Sample showcase cards and placeholder testimonial structures are
+            displayed until verified inventory and client reviews are published.
           </p>
         </div>
       </div>

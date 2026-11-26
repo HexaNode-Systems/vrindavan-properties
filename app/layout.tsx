@@ -26,10 +26,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: "Vrindavan Properties | Your Goal, Our Expertise",
   description:
-    "Vrindavan Properties provides personalized real estate consultation and transparent property guidance across residential, commercial, plot, and investment opportunities.",
+    "Vrindavan Properties in Vrindavan, Uttar Pradesh provides personalized real estate consultation and transparent property guidance across residential, commercial, plot, and investment opportunities.",
   keywords: [
     "Vrindavan Properties",
-    "Real Estate Agency",
+    "Real Estate Agency Vrindavan",
+    "Chaitanya Vihar Vrindavan Properties",
     "Residential Properties",
     "Commercial Properties",
     "Residential Plots",

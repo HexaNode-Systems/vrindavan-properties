@@ -303,9 +303,22 @@ export const PLACEHOLDER_TESTIMONIALS: PlaceholderTestimonial[] = [
   },
 ];
 
-export const CONTACT_PLACEHOLDERS = {
-  address: "[Office Address — To Be Updated]",
-  phone: "[Phone Number — To Be Updated]",
-  email: "[Email Address — To Be Updated]",
-  hours: "[Consultation Hours — To Be Updated]",
+const WHATSAPP_DEFAULT_MESSAGE =
+  "Hello Vrindavan Properties, I am interested in your properties. Please share more details.";
+
+export const BUSINESS_CONTACT = {
+  brandName: "VRINDAVAN PROPERTIES",
+  tagline: "YOUR GOAL, OUR EXPERTISE",
+  addressLines: [
+    "Plot No. 30, Papdi Chauraha,",
+    "Chaitanya Vihar Phase 1,",
+    "Chaitanya Vihar,",
+    "Vrindavan, Uttar Pradesh – 281121, India.",
+  ],
+  phoneDisplay: "+91 9927744794",
+  phoneHref: "tel:+919927744794",
+  whatsappMessage: WHATSAPP_DEFAULT_MESSAGE,
+  whatsappHref: `https://wa.me/919927744794?text=${encodeURIComponent(
+    WHATSAPP_DEFAULT_MESSAGE
+  )}`,
 } as const;
