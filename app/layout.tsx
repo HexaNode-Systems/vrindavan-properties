@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import Script from "next/script";
 import { JsonLd } from "@/components/JsonLd";
 import { MobileStickyBar } from "@/components/MobileStickyBar";
+import { ScrollManager } from "@/components/ScrollManager";
 import { BUSINESS_CONTACT, SITE_URL } from "@/data/siteContent";
 import {
   buildOrganizationSchema,
@@ -94,9 +95,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}
+      className={`${inter.variable} ${spaceGrotesk.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-surface text-foreground font-sans selection:bg-gold/25 selection:text-navy">
+      <body className="min-h-screen flex flex-col bg-surface text-foreground font-sans selection:bg-gold/25 selection:text-navy">
+        <ScrollManager />
         <JsonLd
           data={[
             buildOrganizationSchema(),
