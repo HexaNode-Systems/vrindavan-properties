@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import Script from "next/script";
+import { FloatingWhatsAppButton } from "@/components/FloatingWhatsAppButton";
 import { JsonLd } from "@/components/JsonLd";
 import { MobileStickyBar } from "@/components/MobileStickyBar";
 import { ScrollManager } from "@/components/ScrollManager";
@@ -107,6 +108,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           ]}
         />
         {children}
+        <FloatingWhatsAppButton />
         <MobileStickyBar />
 
         {gaMeasurementId && (

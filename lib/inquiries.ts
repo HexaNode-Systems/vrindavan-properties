@@ -2,7 +2,7 @@ export type InquiryType =
   | "General Property Inquiry"
   | "List / Sell Your Property";
 
-export type GeneralInterestType = "Buy" | "Rent" | "Investment";
+export type GeneralInterestType = "Buy" | "Investment";
 
 export type ContactPreference = "Phone Call" | "WhatsApp" | "Email";
 
@@ -56,7 +56,6 @@ export interface InquiryApiResponse {
 
 export const GENERAL_INTEREST_OPTIONS: GeneralInterestType[] = [
   "Buy",
-  "Rent",
   "Investment",
 ];
 
@@ -136,6 +135,15 @@ export function validateInquiryPayload(data: {
 
   if (!emailAddress || !isValidEmail(emailAddress)) {
     errors.emailAddress = "Please enter a valid email address.";
+  }
+
+  if (
+    inquiryType === "General Property Inquiry" &&
+    data.interestType !== undefined &&
+    data.interestType !== "Buy" &&
+    data.interestType !== "Investment"
+  ) {
+    errors.interestType = "Please select Buy or Investment.";
   }
 
   if (

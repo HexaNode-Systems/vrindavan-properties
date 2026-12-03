@@ -11,30 +11,33 @@ import {
   type InquiryApiResponse,
 } from "@/lib/inquiries";
 
+export interface SellFormState {
+  fullName: string;
+  phoneNumber: string;
+  emailAddress: string;
+  propertyType: string;
+  propertyLocation: string;
+  propertyArea: string;
+  budgetOrPrice: string;
+  message: string;
+  contactPreference: ContactPreference;
+  privacyConsent: boolean;
+}
+
 interface SellPropertyFormProps {
-  defaultLocation?: string;
-  defaultPropertyType?: string;
+  values: SellFormState;
+  onChange: (patch: Partial<SellFormState>) => void;
+  onResetForm: () => void;
 }
 
 const DUPLICATE_COOLDOWN_MS = 60_000;
 
 export function SellPropertyForm({
-  defaultLocation = "",
-  defaultPropertyType = "Residential Plots",
+  values,
+  onChange,
+  onResetForm,
 }: SellPropertyFormProps) {
-  const [fullName, setFullName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [emailAddress, setEmailAddress] = useState("");
-  const [propertyType, setPropertyType] = useState(defaultPropertyType);
-  const [propertyLocation, setPropertyLocation] = useState(defaultLocation);
-  const [propertyArea, setPropertyArea] = useState("");
-  const [budgetOrPrice, setBudgetOrPrice] = useState("");
-  const [message, setMessage] = useState("");
-  const [contactPreference, setContactPreference] =
-    useState<ContactPreference>("Phone Call");
-  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
-
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -52,7 +55,11 @@ export function SellPropertyForm({
     requestIdRef.current = createClientRequestId();
   }, []);
 
-  function clearFieldError(field: string) {
+  function updateField<K extends keyof SellFormState>(
+    field: K,
+    value: SellFormState[K]
+  ) {
+    onChange({ [field]: value });
     if (errors[field]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -66,17 +73,21 @@ export function SellPropertyForm({
   function buildWhatsappFallbackText(): string {
     return [
       "Vrindavan Properties — List / Sell Property Inquiry",
-      `Owner Name: ${fullName.trim() || "Not provided"}`,
-      `Phone: ${phoneNumber.trim() || "Not provided"}`,
-      `Email: ${emailAddress.trim() || "Not provided"}`,
-      `Property Type: ${propertyType}`,
-      `Property Location: ${propertyLocation.trim() || "Not provided"}`,
-      ...(propertyArea.trim() ? [`Area / Size: ${propertyArea.trim()}`] : []),
-      ...(budgetOrPrice.trim()
-        ? [`Expected Price: ${budgetOrPrice.trim()}`]
+      `Owner Name: ${values.fullName.trim() || "Not provided"}`,
+      `Phone: ${values.phoneNumber.trim() || "Not provided"}`,
+      `Email: ${values.emailAddress.trim() || "Not provided"}`,
+      `Property Type: ${values.propertyType}`,
+      `Property Location: ${values.propertyLocation.trim() || "Not provided"}`,
+      ...(values.propertyArea.trim()
+        ? [`Area / Size: ${values.propertyArea.trim()}`]
         : []),
-      `Contact Preference: ${contactPreference}`,
-      ...(message.trim() ? [`Property Details: ${message.trim()}`] : []),
+      ...(values.budgetOrPrice.trim()
+        ? [`Expected Price: ${values.budgetOrPrice.trim()}`]
+        : []),
+      `Contact Preference: ${values.contactPreference}`,
+      ...(values.message.trim()
+        ? [`Property Details: ${values.message.trim()}`]
+        : []),
     ].join("\n");
   }
 
@@ -86,16 +97,16 @@ export function SellPropertyForm({
 
     const validationErrors = validateInquiryPayload({
       inquiryType: "List / Sell Your Property",
-      fullName,
-      phoneNumber,
-      emailAddress,
-      propertyType,
-      propertyLocation,
-      propertyArea,
-      budgetOrPrice,
-      message,
-      contactPreference,
-      privacyConsent,
+      fullName: values.fullName,
+      phoneNumber: values.phoneNumber,
+      emailAddress: values.emailAddress,
+      propertyType: values.propertyType,
+      propertyLocation: values.propertyLocation,
+      propertyArea: values.propertyArea,
+      budgetOrPrice: values.budgetOrPrice,
+      message: values.message,
+      contactPreference: values.contactPreference,
+      privacyConsent: values.privacyConsent,
     });
 
     setErrors(validationErrors);
@@ -107,12 +118,12 @@ export function SellPropertyForm({
 
     const fingerprint = [
       "sell",
-      phoneNumber.replace(/\D/g, ""),
-      emailAddress.trim().toLowerCase(),
-      propertyType,
-      propertyLocation.trim().toLowerCase(),
-      propertyArea.trim().toLowerCase(),
-      budgetOrPrice.trim().toLowerCase(),
+      values.phoneNumber.replace(/\D/g, ""),
+      values.emailAddress.trim().toLowerCase(),
+      values.propertyType,
+      values.propertyLocation.trim().toLowerCase(),
+      values.propertyArea.trim().toLowerCase(),
+      values.budgetOrPrice.trim().toLowerCase(),
     ].join("|");
 
     if (
@@ -134,16 +145,16 @@ export function SellPropertyForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           inquiryType: "List / Sell Your Property",
-          fullName: fullName.trim(),
-          phoneNumber: phoneNumber.trim(),
-          emailAddress: emailAddress.trim(),
-          propertyType,
-          propertyLocation: propertyLocation.trim(),
-          propertyArea: propertyArea.trim(),
-          budgetOrPrice: budgetOrPrice.trim(),
-          message: message.trim(),
-          contactPreference,
-          privacyConsent,
+          fullName: values.fullName.trim(),
+          phoneNumber: values.phoneNumber.trim(),
+          emailAddress: values.emailAddress.trim(),
+          propertyType: values.propertyType,
+          propertyLocation: values.propertyLocation.trim(),
+          propertyArea: values.propertyArea.trim(),
+          budgetOrPrice: values.budgetOrPrice.trim(),
+          message: values.message.trim(),
+          contactPreference: values.contactPreference,
+          privacyConsent: values.privacyConsent,
           honeypot,
           formStartedAt: formStartedAtRef.current,
           clientRequestId: requestIdRef.current || createClientRequestId(),
@@ -179,14 +190,7 @@ export function SellPropertyForm({
   }
 
   function handleNewListing() {
-    setFullName("");
-    setPhoneNumber("");
-    setEmailAddress("");
-    setPropertyLocation(defaultLocation);
-    setPropertyArea("");
-    setBudgetOrPrice("");
-    setMessage("");
-    setPrivacyConsent(false);
+    onResetForm();
     setErrors({});
     setSubmitError(null);
     setResult(null);
@@ -199,7 +203,7 @@ export function SellPropertyForm({
       <div
         role="status"
         aria-live="polite"
-        className="rounded-md border border-gold/55 bg-surface p-6 sm:p-8"
+        className="animate-fade-up rounded-md border border-gold/55 bg-surface p-6 sm:p-8"
       >
         <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
           Selling Inquiry Saved
@@ -260,7 +264,11 @@ export function SellPropertyForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="animate-fade-up space-y-5"
+    >
       {/* Honeypot field for spam bots */}
       <div className="sr-only" aria-hidden="true">
         <label htmlFor="sell-company-website">Website</label>
@@ -289,11 +297,8 @@ export function SellPropertyForm({
             type="text"
             required
             autoComplete="name"
-            value={fullName}
-            onChange={(e) => {
-              setFullName(e.target.value);
-              clearFieldError("fullName");
-            }}
+            value={values.fullName}
+            onChange={(e) => updateField("fullName", e.target.value)}
             aria-invalid={Boolean(errors.fullName)}
             placeholder="Property owner or representative name"
             className={`mt-1.5 w-full rounded-sm border px-4 py-2.5 text-sm text-foreground transition-colors focus:outline-none ${
@@ -320,11 +325,8 @@ export function SellPropertyForm({
             type="tel"
             required
             autoComplete="tel"
-            value={phoneNumber}
-            onChange={(e) => {
-              setPhoneNumber(e.target.value);
-              clearFieldError("phoneNumber");
-            }}
+            value={values.phoneNumber}
+            onChange={(e) => updateField("phoneNumber", e.target.value)}
             aria-invalid={Boolean(errors.phoneNumber)}
             placeholder="+91 98XXXXXXXX"
             className={`mt-1.5 w-full rounded-sm border px-4 py-2.5 text-sm text-foreground transition-colors focus:outline-none ${
@@ -353,11 +355,8 @@ export function SellPropertyForm({
             type="email"
             required
             autoComplete="email"
-            value={emailAddress}
-            onChange={(e) => {
-              setEmailAddress(e.target.value);
-              clearFieldError("emailAddress");
-            }}
+            value={values.emailAddress}
+            onChange={(e) => updateField("emailAddress", e.target.value)}
             aria-invalid={Boolean(errors.emailAddress)}
             placeholder="you@example.com"
             className={`mt-1.5 w-full rounded-sm border px-4 py-2.5 text-sm text-foreground transition-colors focus:outline-none ${
@@ -383,8 +382,8 @@ export function SellPropertyForm({
           <select
             id="sell-property-type"
             name="propertyType"
-            value={propertyType}
-            onChange={(e) => setPropertyType(e.target.value)}
+            value={values.propertyType}
+            onChange={(e) => updateField("propertyType", e.target.value)}
             className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-3.5 py-2.5 text-sm text-foreground focus:border-gold focus:bg-white focus:outline-none"
           >
             {INQUIRY_PROPERTY_TYPES.map((type) => (
@@ -409,11 +408,8 @@ export function SellPropertyForm({
             name="propertyLocation"
             type="text"
             required
-            value={propertyLocation}
-            onChange={(e) => {
-              setPropertyLocation(e.target.value);
-              clearFieldError("propertyLocation");
-            }}
+            value={values.propertyLocation}
+            onChange={(e) => updateField("propertyLocation", e.target.value)}
             aria-invalid={Boolean(errors.propertyLocation)}
             placeholder="Colony / Road / Town (e.g. Chaitanya Vihar, Vrindavan)"
             className={`mt-1.5 w-full rounded-sm border px-4 py-2.5 text-sm text-foreground transition-colors focus:outline-none ${
@@ -440,8 +436,8 @@ export function SellPropertyForm({
             id="sell-area"
             name="propertyArea"
             type="text"
-            value={propertyArea}
-            onChange={(e) => setPropertyArea(e.target.value)}
+            value={values.propertyArea}
+            onChange={(e) => updateField("propertyArea", e.target.value)}
             placeholder="e.g., 200 sq. yd. / 1250 sq. ft."
             className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-4 py-2.5 text-sm text-foreground focus:border-gold focus:bg-white focus:outline-none"
           />
@@ -458,8 +454,8 @@ export function SellPropertyForm({
             id="sell-price"
             name="budgetOrPrice"
             type="text"
-            value={budgetOrPrice}
-            onChange={(e) => setBudgetOrPrice(e.target.value)}
+            value={values.budgetOrPrice}
+            onChange={(e) => updateField("budgetOrPrice", e.target.value)}
             placeholder="e.g., 65 Lakhs / Open to discuss"
             className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-4 py-2.5 text-sm text-foreground focus:border-gold focus:bg-white focus:outline-none"
           />
@@ -477,8 +473,8 @@ export function SellPropertyForm({
           id="sell-details"
           name="message"
           rows={3}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          value={values.message}
+          onChange={(e) => updateField("message", e.target.value)}
           placeholder="Mention road width, facing, registry/mutation status, floor details, or possession readiness..."
           className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-4 py-2.5 text-sm text-foreground focus:border-gold focus:bg-white focus:outline-none"
         />
@@ -495,9 +491,12 @@ export function SellPropertyForm({
           <select
             id="sell-contact-pref"
             name="contactPreference"
-            value={contactPreference}
+            value={values.contactPreference}
             onChange={(e) =>
-              setContactPreference(e.target.value as ContactPreference)
+              updateField(
+                "contactPreference",
+                e.target.value as ContactPreference
+              )
             }
             className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-3.5 py-2.5 text-sm text-foreground focus:border-gold focus:bg-white focus:outline-none"
           >
@@ -515,11 +514,8 @@ export function SellPropertyForm({
               id="sell-consent"
               name="privacyConsent"
               type="checkbox"
-              checked={privacyConsent}
-              onChange={(e) => {
-                setPrivacyConsent(e.target.checked);
-                clearFieldError("privacyConsent");
-              }}
+              checked={values.privacyConsent}
+              onChange={(e) => updateField("privacyConsent", e.target.checked)}
               aria-invalid={Boolean(errors.privacyConsent)}
               className="mt-1 h-4 w-4 rounded-xs border-navy/30 accent-navy"
             />
