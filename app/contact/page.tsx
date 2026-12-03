@@ -51,9 +51,8 @@ export default function ContactPage() {
         </section>
 
         <ContactSection
-          showBothForms
-          heading="Send a General or Property Selling Inquiry"
-          subheading="Visit us at Plot No. 30, Papdi Chauraha, Chaitanya Vihar Phase 1, Vrindavan, or submit the form that matches your need."
+          heading="Send a Buy, Investment, or Selling Inquiry"
+          subheading="Visit us at Plot No. 30, Papdi Chauraha, Chaitanya Vihar Phase 1, Vrindavan, or switch between the inquiry tabs to submit your request."
         />
       </main>
       <Footer />

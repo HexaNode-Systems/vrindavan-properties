@@ -98,6 +98,12 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
           <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-4">
             <Link
               href="#properties"
+              onClick={(e) => {
+                e.preventDefault();
+                document
+                  .getElementById("properties")
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }}
               className="inline-flex items-center justify-center gap-2 rounded-sm bg-gold px-6 py-3 text-sm font-semibold tracking-wide text-navy-dark shadow-md transition-all duration-200 hover:bg-gold-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:px-7 sm:py-3.5"
             >
               Explore Properties

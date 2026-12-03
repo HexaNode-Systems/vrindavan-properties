@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -28,6 +28,13 @@ export function Navbar() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  // Reset transient mobile drawer state whenever Next.js Activity hides this route
+  useLayoutEffect(() => {
+    return () => {
+      setMobileOpen(false);
+    };
   }, []);
 
   function isActive(href: string): boolean {
@@ -162,7 +169,7 @@ export function Navbar() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   onClick={() => setMobileOpen(false)}
-                  className={`rounded-sm px-3 py-2.5 text-base font-medium transition-colors ${
+                  className={`flex min-h-[44px] items-center rounded-sm px-3 py-2.5 text-base font-medium transition-colors ${
                     active
                       ? "bg-surface font-semibold text-navy border-l-2 border-gold"
                       : "text-foreground hover:bg-surface hover:text-navy"

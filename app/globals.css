@@ -26,7 +26,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scroll-padding-top: 6rem;
 }
 
@@ -86,10 +85,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   .animate-fade-up,
   .animate-fade-up-delay-1,
   .animate-fade-up-delay-2 {

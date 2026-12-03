@@ -103,15 +103,22 @@ export async function POST(request: NextRequest) {
       ? "List / Sell Your Property"
       : "General Property Inquiry";
 
+  const rawInterest = sanitizeText(body.interestType, 40);
+  const normalizedInterest =
+    inquiryType === "General Property Inquiry"
+      ? rawInterest === "Investment"
+        ? "Investment"
+        : rawInterest === "Buy" || !rawInterest
+          ? "Buy"
+          : rawInterest
+      : "Sell";
+
   const sanitizedPayload = {
     inquiryType,
     fullName: sanitizeText(body.fullName, 120),
     phoneNumber: sanitizeText(body.phoneNumber, 30),
     emailAddress: sanitizeText(body.emailAddress, 160),
-    interestType:
-      inquiryType === "General Property Inquiry"
-        ? sanitizeText(body.interestType, 40) || "Buy"
-        : "Sell",
+    interestType: normalizedInterest,
     propertyType: sanitizeText(body.propertyType, 80) || "Residential Plots",
     propertyLocation: sanitizeText(body.propertyLocation, 160) || "Vrindavan",
     propertyArea:

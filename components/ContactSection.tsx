@@ -1,9 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { GeneralInquiryForm } from "@/components/GeneralInquiryForm";
-import { SellPropertyForm } from "@/components/SellPropertyForm";
+import {
+  GeneralInquiryForm,
+  type GeneralFormState,
+} from "@/components/GeneralInquiryForm";
+import {
+  SellPropertyForm,
+  type SellFormState,
+} from "@/components/SellPropertyForm";
 import { BUSINESS_CONTACT } from "@/data/siteContent";
+import {
+  INQUIRY_LOCATION_OPTIONS,
+  type ContactPreference,
+  type GeneralInterestType,
+} from "@/lib/inquiries";
 
 interface ContactSectionProps {
   interest?: string;
@@ -12,7 +23,6 @@ interface ContactSectionProps {
   defaultIntent?: "Buy" | "Sell" | "Consultation";
   activeFormTab?: "general" | "sell";
   onFormTabChange?: (tab: "general" | "sell") => void;
-  showBothForms?: boolean;
   heading?: string;
   subheading?: string;
 }
@@ -30,6 +40,14 @@ function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
   );
 }
 
+function normalizeGeneralLocation(loc: string): string {
+  return INQUIRY_LOCATION_OPTIONS.includes(
+    loc as (typeof INQUIRY_LOCATION_OPTIONS)[number]
+  )
+    ? loc
+    : "Vrindavan";
+}
+
 export function ContactSection({
   interest = "Residential Plots",
   message = "",
@@ -37,13 +55,79 @@ export function ContactSection({
   defaultIntent = "Buy",
   activeFormTab,
   onFormTabChange,
-  showBothForms = false,
   heading = "Start Your Property Inquiry",
-  subheading = "Reach out directly by phone or WhatsApp, visit our Chaitanya Vihar office, or submit either our General Property Inquiry or List / Sell Your Property form below.",
+  subheading = "Reach out directly by phone or WhatsApp, visit our Chaitanya Vihar office, or switch between the inquiry tabs below.",
 }: ContactSectionProps) {
   const [localTab, setLocalTab] = useState<"general" | "sell">(
     defaultIntent === "Sell" ? "sell" : "general"
   );
+
+  // Shared identity & contact fields preserved seamlessly when switching tabs
+  const [sharedIdentity, setSharedIdentity] = useState<{
+    fullName: string;
+    phoneNumber: string;
+    emailAddress: string;
+    propertyType: string;
+    contactPreference: ContactPreference;
+    privacyConsent: boolean;
+  }>({
+    fullName: "",
+    phoneNumber: "",
+    emailAddress: "",
+    propertyType: interest,
+    contactPreference: "Phone Call",
+    privacyConsent: false,
+  });
+
+  // Tab A specific fields
+  const [generalSpecific, setGeneralSpecific] = useState<{
+    interestType: GeneralInterestType;
+    propertyLocation: string;
+    budgetOrPrice: string;
+    message: string;
+  }>({
+    interestType: "Buy",
+    propertyLocation: normalizeGeneralLocation(defaultLocation),
+    budgetOrPrice: "",
+    message,
+  });
+
+  // Tab B specific fields
+  const [sellSpecific, setSellSpecific] = useState<{
+    propertyLocation: string;
+    propertyArea: string;
+    budgetOrPrice: string;
+    message: string;
+  }>({
+    propertyLocation:
+      defaultIntent === "Sell" || defaultLocation !== "Vrindavan"
+        ? defaultLocation
+        : "",
+    propertyArea: "",
+    budgetOrPrice: "",
+    message: "",
+  });
+
+  // Track external prefill updates (e.g. Hero search or FeaturedProperties CTA)
+  const [lastPrefillKey, setLastPrefillKey] = useState(
+    `${defaultLocation}|${interest}|${message}`
+  );
+  const currentPrefillKey = `${defaultLocation}|${interest}|${message}`;
+  if (currentPrefillKey !== lastPrefillKey) {
+    setLastPrefillKey(currentPrefillKey);
+    setSharedIdentity((prev) => ({ ...prev, propertyType: interest }));
+    setGeneralSpecific((prev) => ({
+      ...prev,
+      propertyLocation: normalizeGeneralLocation(defaultLocation),
+      message: message || prev.message,
+    }));
+    if (defaultLocation && defaultLocation !== "Vrindavan") {
+      setSellSpecific((prev) => ({
+        ...prev,
+        propertyLocation: prev.propertyLocation || defaultLocation,
+      }));
+    }
+  }
 
   const currentTab = activeFormTab ?? localTab;
 
@@ -53,6 +137,112 @@ export function ContactSection({
     } else {
       setLocalTab(tab);
     }
+  }
+
+  const generalValues: GeneralFormState = {
+    ...sharedIdentity,
+    ...generalSpecific,
+  };
+
+  const sellValues: SellFormState = {
+    ...sharedIdentity,
+    ...sellSpecific,
+  };
+
+  function handleGeneralChange(patch: Partial<GeneralFormState>) {
+    const sharedPatch: Partial<typeof sharedIdentity> = {};
+    const specificPatch: Partial<typeof generalSpecific> = {};
+
+    if (patch.fullName !== undefined) sharedPatch.fullName = patch.fullName;
+    if (patch.phoneNumber !== undefined)
+      sharedPatch.phoneNumber = patch.phoneNumber;
+    if (patch.emailAddress !== undefined)
+      sharedPatch.emailAddress = patch.emailAddress;
+    if (patch.propertyType !== undefined)
+      sharedPatch.propertyType = patch.propertyType;
+    if (patch.contactPreference !== undefined)
+      sharedPatch.contactPreference = patch.contactPreference;
+    if (patch.privacyConsent !== undefined)
+      sharedPatch.privacyConsent = patch.privacyConsent;
+
+    if (patch.interestType !== undefined)
+      specificPatch.interestType = patch.interestType;
+    if (patch.propertyLocation !== undefined)
+      specificPatch.propertyLocation = patch.propertyLocation;
+    if (patch.budgetOrPrice !== undefined)
+      specificPatch.budgetOrPrice = patch.budgetOrPrice;
+    if (patch.message !== undefined) specificPatch.message = patch.message;
+
+    if (Object.keys(sharedPatch).length > 0) {
+      setSharedIdentity((prev) => ({ ...prev, ...sharedPatch }));
+    }
+    if (Object.keys(specificPatch).length > 0) {
+      setGeneralSpecific((prev) => ({ ...prev, ...specificPatch }));
+    }
+  }
+
+  function handleSellChange(patch: Partial<SellFormState>) {
+    const sharedPatch: Partial<typeof sharedIdentity> = {};
+    const specificPatch: Partial<typeof sellSpecific> = {};
+
+    if (patch.fullName !== undefined) sharedPatch.fullName = patch.fullName;
+    if (patch.phoneNumber !== undefined)
+      sharedPatch.phoneNumber = patch.phoneNumber;
+    if (patch.emailAddress !== undefined)
+      sharedPatch.emailAddress = patch.emailAddress;
+    if (patch.propertyType !== undefined)
+      sharedPatch.propertyType = patch.propertyType;
+    if (patch.contactPreference !== undefined)
+      sharedPatch.contactPreference = patch.contactPreference;
+    if (patch.privacyConsent !== undefined)
+      sharedPatch.privacyConsent = patch.privacyConsent;
+
+    if (patch.propertyLocation !== undefined)
+      specificPatch.propertyLocation = patch.propertyLocation;
+    if (patch.propertyArea !== undefined)
+      specificPatch.propertyArea = patch.propertyArea;
+    if (patch.budgetOrPrice !== undefined)
+      specificPatch.budgetOrPrice = patch.budgetOrPrice;
+    if (patch.message !== undefined) specificPatch.message = patch.message;
+
+    if (Object.keys(sharedPatch).length > 0) {
+      setSharedIdentity((prev) => ({ ...prev, ...sharedPatch }));
+    }
+    if (Object.keys(specificPatch).length > 0) {
+      setSellSpecific((prev) => ({ ...prev, ...specificPatch }));
+    }
+  }
+
+  function resetGeneral() {
+    setSharedIdentity((prev) => ({
+      ...prev,
+      fullName: "",
+      phoneNumber: "",
+      emailAddress: "",
+      privacyConsent: false,
+    }));
+    setGeneralSpecific((prev) => ({
+      ...prev,
+      interestType: "Buy",
+      budgetOrPrice: "",
+      message: "",
+    }));
+  }
+
+  function resetSell() {
+    setSharedIdentity((prev) => ({
+      ...prev,
+      fullName: "",
+      phoneNumber: "",
+      emailAddress: "",
+      privacyConsent: false,
+    }));
+    setSellSpecific({
+      propertyLocation: defaultIntent === "Sell" ? defaultLocation : "",
+      propertyArea: "",
+      budgetOrPrice: "",
+      message: "",
+    });
   }
 
   return (
@@ -213,143 +403,101 @@ export function ContactSection({
             </div>
           </div>
 
-          {/* Two Separate Inquiry Forms Column */}
-          <div className="space-y-8 lg:col-span-8">
-            {showBothForms ? (
-              <>
+          {/* Switchable Single-Area Inquiry Card */}
+          <div className="lg:col-span-8">
+            <div className="rounded-md border border-navy/12 bg-white p-6 shadow-sm sm:p-9">
+              <div className="mb-6 border-b border-navy/10 pb-5">
                 <div
-                  id="general-inquiry"
-                  className="scroll-mt-24 rounded-md border border-navy/12 bg-white p-6 shadow-sm sm:p-8"
+                  role="tablist"
+                  aria-label="Select Property Inquiry Form"
+                  className="grid grid-cols-1 gap-2 rounded-sm bg-surface p-1.5 sm:grid-cols-2"
                 >
-                  <div className="mb-6 border-b border-navy/10 pb-4">
-                    <span className="inline-block rounded-sm bg-surface px-2.5 py-1 text-[11px] font-semibold tracking-wider text-gold uppercase">
-                      Form A
-                    </span>
-                    <h3 className="mt-2 font-display text-2xl font-semibold text-navy">
-                      General Property Inquiry
-                    </h3>
-                    <p className="mt-1 text-sm text-muted">
-                      Looking to buy, rent, or invest in Vrindavan, Mathura,
-                      Govardhan, or Barsana? Share your requirements here.
-                    </p>
-                  </div>
-                  <GeneralInquiryForm
-                    key={`both-${defaultLocation}-${interest}-${message}`}
-                    defaultLocation={defaultLocation}
-                    defaultPropertyType={interest}
-                    defaultMessage={message}
-                  />
-                </div>
-
-                <div
-                  id="sell-property"
-                  className="scroll-mt-24 rounded-md border border-navy/12 bg-white p-6 shadow-sm sm:p-8"
-                >
-                  <div className="mb-6 border-b border-navy/10 pb-4">
-                    <span className="inline-block rounded-sm bg-surface px-2.5 py-1 text-[11px] font-semibold tracking-wider text-gold uppercase">
-                      Form B
-                    </span>
-                    <h3 className="mt-2 font-display text-2xl font-semibold text-navy">
-                      List / Sell Your Property
-                    </h3>
-                    <p className="mt-1 text-sm text-muted">
-                      Own a residential plot, flat, house, or commercial space
-                      you wish to sell? Submit your property details directly.
-                    </p>
-                  </div>
-                  <SellPropertyForm
-                    key={`both-sell-${defaultLocation}-${interest}`}
-                    defaultLocation={
-                      defaultLocation === "Vrindavan" ? "" : defaultLocation
-                    }
-                    defaultPropertyType={interest}
-                  />
-                </div>
-              </>
-            ) : (
-              <div className="rounded-md border border-navy/12 bg-white p-6 shadow-sm sm:p-9">
-                <div className="mb-6 border-b border-navy/10 pb-5">
-                  <div
-                    role="tablist"
-                    aria-label="Select Property Inquiry Form"
-                    className="grid grid-cols-1 gap-2.5 rounded-sm bg-surface p-1.5 sm:grid-cols-2"
+                  <button
+                    id="tab-general-inquiry"
+                    type="button"
+                    role="tab"
+                    aria-selected={currentTab === "general"}
+                    aria-controls="panel-general-inquiry"
+                    onClick={() => handleTabSelect("general")}
+                    className={`rounded-sm px-4 py-3 text-left transition-all duration-200 ${
+                      currentTab === "general"
+                        ? "bg-navy text-white shadow-sm"
+                        : "text-navy hover:bg-white/80"
+                    }`}
                   >
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={currentTab === "general"}
-                      onClick={() => handleTabSelect("general")}
-                      className={`rounded-sm px-4 py-3 text-left transition-all ${
+                    <span
+                      className={`block text-[10px] font-semibold tracking-wider uppercase ${
                         currentTab === "general"
-                          ? "bg-navy text-white shadow-xs"
-                          : "text-navy hover:bg-white"
+                          ? "text-gold-light"
+                          : "text-gold"
                       }`}
                     >
-                      <span
-                        className={`block text-[10px] font-semibold tracking-wider uppercase ${
-                          currentTab === "general"
-                            ? "text-gold-light"
-                            : "text-gold"
-                        }`}
-                      >
-                        Form A &middot; Buyers &amp; Investors
-                      </span>
-                      <span className="mt-0.5 block font-display text-sm font-semibold">
-                        General Property Inquiry
-                      </span>
-                    </button>
+                      Tab A &middot; Buyers &amp; Investors
+                    </span>
+                    <span className="mt-0.5 block font-display text-sm font-semibold">
+                      Buy Property / General Inquiry
+                    </span>
+                  </button>
 
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={currentTab === "sell"}
-                      onClick={() => handleTabSelect("sell")}
-                      className={`rounded-sm px-4 py-3 text-left transition-all ${
-                        currentTab === "sell"
-                          ? "bg-navy text-white shadow-xs"
-                          : "text-navy hover:bg-white"
+                  <button
+                    id="tab-sell-property"
+                    type="button"
+                    role="tab"
+                    aria-selected={currentTab === "sell"}
+                    aria-controls="panel-sell-property"
+                    onClick={() => handleTabSelect("sell")}
+                    className={`rounded-sm px-4 py-3 text-left transition-all duration-200 ${
+                      currentTab === "sell"
+                        ? "bg-navy text-white shadow-sm"
+                        : "text-navy hover:bg-white/80"
+                    }`}
+                  >
+                    <span
+                      className={`block text-[10px] font-semibold tracking-wider uppercase ${
+                        currentTab === "sell" ? "text-gold-light" : "text-gold"
                       }`}
                     >
-                      <span
-                        className={`block text-[10px] font-semibold tracking-wider uppercase ${
-                          currentTab === "sell" ? "text-gold-light" : "text-gold"
-                        }`}
-                      >
-                        Form B &middot; Property Owners
-                      </span>
-                      <span className="mt-0.5 block font-display text-sm font-semibold">
-                        List / Sell Your Property
-                      </span>
-                    </button>
-                  </div>
-
-                  <p className="mt-3 text-xs text-muted">
-                    {currentTab === "general"
-                      ? "Submit a buying, renting, or investment consultation request."
-                      : "Submit property specifications to list or sell your property with Vrindavan Properties."}
-                  </p>
+                      Tab B &middot; Property Owners
+                    </span>
+                    <span className="mt-0.5 block font-display text-sm font-semibold">
+                      Sell / List Your Property
+                    </span>
+                  </button>
                 </div>
 
-                {currentTab === "general" ? (
-                  <GeneralInquiryForm
-                    key={`tab-${defaultLocation}-${interest}-${message}`}
-                    defaultLocation={defaultLocation}
-                    defaultPropertyType={interest}
-                    defaultMessage={message}
-                  />
-                ) : (
-                  <SellPropertyForm
-                    key={`tab-sell-${defaultLocation}-${interest}`}
-                    defaultLocation={
-                      defaultIntent === "Sell" || defaultLocation !== "Vrindavan"
-                        ? defaultLocation
-                        : ""
-                    }
-                    defaultPropertyType={interest}
-                  />
-                )}
+                <p className="mt-3 text-xs text-muted">
+                  {currentTab === "general"
+                    ? "Looking to buy or invest in Vrindavan, Mathura, Govardhan, or Barsana? Submit your requirements below."
+                    : "Own a residential plot, flat, house, or commercial space you wish to sell? Submit your property details below."}
+                </p>
               </div>
-            )}
+
+              {currentTab === "general" ? (
+                <div
+                  id="panel-general-inquiry"
+                  role="tabpanel"
+                  aria-labelledby="tab-general-inquiry"
+                >
+                  <GeneralInquiryForm
+                    values={generalValues}
+                    onChange={handleGeneralChange}
+                    onResetForm={resetGeneral}
+                  />
+                </div>
+              ) : (
+                <div
+                  id="panel-sell-property"
+                  role="tabpanel"
+                  aria-labelledby="tab-sell-property"
+                >
+                  <SellPropertyForm
+                    values={sellValues}
+                    onChange={handleSellChange}
+                    onResetForm={resetSell}
+                  />
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

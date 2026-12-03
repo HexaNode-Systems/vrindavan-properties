@@ -14,41 +14,33 @@ import {
   type InquiryApiResponse,
 } from "@/lib/inquiries";
 
+export interface GeneralFormState {
+  fullName: string;
+  phoneNumber: string;
+  emailAddress: string;
+  interestType: GeneralInterestType;
+  propertyType: string;
+  propertyLocation: string;
+  budgetOrPrice: string;
+  message: string;
+  contactPreference: ContactPreference;
+  privacyConsent: boolean;
+}
+
 interface GeneralInquiryFormProps {
-  defaultLocation?: string;
-  defaultPropertyType?: string;
-  defaultInterest?: GeneralInterestType;
-  defaultMessage?: string;
+  values: GeneralFormState;
+  onChange: (patch: Partial<GeneralFormState>) => void;
+  onResetForm: () => void;
 }
 
 const DUPLICATE_COOLDOWN_MS = 60_000;
 
 export function GeneralInquiryForm({
-  defaultLocation = "Vrindavan",
-  defaultPropertyType = "Residential Plots",
-  defaultInterest = "Buy",
-  defaultMessage = "",
+  values,
+  onChange,
+  onResetForm,
 }: GeneralInquiryFormProps) {
-  const [fullName, setFullName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [emailAddress, setEmailAddress] = useState("");
-  const [interestType, setInterestType] =
-    useState<GeneralInterestType>(defaultInterest);
-  const [propertyType, setPropertyType] = useState<string>(defaultPropertyType);
-  const [propertyLocation, setPropertyLocation] = useState<string>(
-    INQUIRY_LOCATION_OPTIONS.includes(
-      defaultLocation as (typeof INQUIRY_LOCATION_OPTIONS)[number]
-    )
-      ? defaultLocation
-      : "Vrindavan"
-  );
-  const [budgetOrPrice, setBudgetOrPrice] = useState("");
-  const [message, setMessage] = useState(defaultMessage);
-  const [contactPreference, setContactPreference] =
-    useState<ContactPreference>("Phone Call");
-  const [privacyConsent, setPrivacyConsent] = useState(false);
   const [honeypot, setHoneypot] = useState("");
-
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -66,7 +58,11 @@ export function GeneralInquiryForm({
     requestIdRef.current = createClientRequestId();
   }, []);
 
-  function clearFieldError(field: string) {
+  function updateField<K extends keyof GeneralFormState>(
+    field: K,
+    value: GeneralFormState[K]
+  ) {
+    onChange({ [field]: value });
     if (errors[field]) {
       setErrors((prev) => {
         const next = { ...prev };
@@ -80,15 +76,17 @@ export function GeneralInquiryForm({
   function buildWhatsappFallbackText(): string {
     return [
       "Vrindavan Properties — General Property Inquiry",
-      `Name: ${fullName.trim() || "Not provided"}`,
-      `Phone: ${phoneNumber.trim() || "Not provided"}`,
-      `Email: ${emailAddress.trim() || "Not provided"}`,
-      `Interested In: ${interestType}`,
-      `Property Type: ${propertyType}`,
-      `Preferred Location: ${propertyLocation}`,
-      ...(budgetOrPrice.trim() ? [`Budget: ${budgetOrPrice.trim()}`] : []),
-      `Contact Preference: ${contactPreference}`,
-      ...(message.trim() ? [`Message: ${message.trim()}`] : []),
+      `Name: ${values.fullName.trim() || "Not provided"}`,
+      `Phone: ${values.phoneNumber.trim() || "Not provided"}`,
+      `Email: ${values.emailAddress.trim() || "Not provided"}`,
+      `Interested In: ${values.interestType}`,
+      `Property Type: ${values.propertyType}`,
+      `Preferred Location: ${values.propertyLocation}`,
+      ...(values.budgetOrPrice.trim()
+        ? [`Budget: ${values.budgetOrPrice.trim()}`]
+        : []),
+      `Contact Preference: ${values.contactPreference}`,
+      ...(values.message.trim() ? [`Message: ${values.message.trim()}`] : []),
     ].join("\n");
   }
 
@@ -98,16 +96,16 @@ export function GeneralInquiryForm({
 
     const validationErrors = validateInquiryPayload({
       inquiryType: "General Property Inquiry",
-      fullName,
-      phoneNumber,
-      emailAddress,
-      interestType,
-      propertyType,
-      propertyLocation,
-      budgetOrPrice,
-      message,
-      contactPreference,
-      privacyConsent,
+      fullName: values.fullName,
+      phoneNumber: values.phoneNumber,
+      emailAddress: values.emailAddress,
+      interestType: values.interestType,
+      propertyType: values.propertyType,
+      propertyLocation: values.propertyLocation,
+      budgetOrPrice: values.budgetOrPrice,
+      message: values.message,
+      contactPreference: values.contactPreference,
+      privacyConsent: values.privacyConsent,
     });
 
     setErrors(validationErrors);
@@ -119,12 +117,12 @@ export function GeneralInquiryForm({
 
     const fingerprint = [
       "general",
-      phoneNumber.replace(/\D/g, ""),
-      emailAddress.trim().toLowerCase(),
-      interestType,
-      propertyType,
-      propertyLocation,
-      message.trim().toLowerCase(),
+      values.phoneNumber.replace(/\D/g, ""),
+      values.emailAddress.trim().toLowerCase(),
+      values.interestType,
+      values.propertyType,
+      values.propertyLocation,
+      values.message.trim().toLowerCase(),
     ].join("|");
 
     if (
@@ -146,16 +144,16 @@ export function GeneralInquiryForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           inquiryType: "General Property Inquiry",
-          fullName: fullName.trim(),
-          phoneNumber: phoneNumber.trim(),
-          emailAddress: emailAddress.trim(),
-          interestType,
-          propertyType,
-          propertyLocation,
-          budgetOrPrice: budgetOrPrice.trim(),
-          message: message.trim(),
-          contactPreference,
-          privacyConsent,
+          fullName: values.fullName.trim(),
+          phoneNumber: values.phoneNumber.trim(),
+          emailAddress: values.emailAddress.trim(),
+          interestType: values.interestType,
+          propertyType: values.propertyType,
+          propertyLocation: values.propertyLocation,
+          budgetOrPrice: values.budgetOrPrice.trim(),
+          message: values.message.trim(),
+          contactPreference: values.contactPreference,
+          privacyConsent: values.privacyConsent,
           honeypot,
           formStartedAt: formStartedAtRef.current,
           clientRequestId: requestIdRef.current || createClientRequestId(),
@@ -191,12 +189,7 @@ export function GeneralInquiryForm({
   }
 
   function handleNewInquiry() {
-    setFullName("");
-    setPhoneNumber("");
-    setEmailAddress("");
-    setBudgetOrPrice("");
-    setMessage("");
-    setPrivacyConsent(false);
+    onResetForm();
     setErrors({});
     setSubmitError(null);
     setResult(null);
@@ -209,7 +202,7 @@ export function GeneralInquiryForm({
       <div
         role="status"
         aria-live="polite"
-        className="rounded-md border border-gold/55 bg-surface p-6 sm:p-8"
+        className="animate-fade-up rounded-md border border-gold/55 bg-surface p-6 sm:p-8"
       >
         <p className="text-xs font-semibold tracking-[0.2em] text-gold uppercase">
           Inquiry Saved
@@ -270,7 +263,11 @@ export function GeneralInquiryForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="animate-fade-up space-y-5"
+    >
       {/* Honeypot field for spam bots */}
       <div className="sr-only" aria-hidden="true">
         <label htmlFor="general-company-website">Website</label>
@@ -299,11 +296,8 @@ export function GeneralInquiryForm({
             type="text"
             required
             autoComplete="name"
-            value={fullName}
-            onChange={(e) => {
-              setFullName(e.target.value);
-              clearFieldError("fullName");
-            }}
+            value={values.fullName}
+            onChange={(e) => updateField("fullName", e.target.value)}
             aria-invalid={Boolean(errors.fullName)}
             placeholder="Enter your full name"
             className={`mt-1.5 w-full rounded-sm border px-4 py-2.5 text-sm text-foreground transition-colors focus:outline-none ${
@@ -330,11 +324,8 @@ export function GeneralInquiryForm({
             type="tel"
             required
             autoComplete="tel"
-            value={phoneNumber}
-            onChange={(e) => {
-              setPhoneNumber(e.target.value);
-              clearFieldError("phoneNumber");
-            }}
+            value={values.phoneNumber}
+            onChange={(e) => updateField("phoneNumber", e.target.value)}
             aria-invalid={Boolean(errors.phoneNumber)}
             placeholder="+91 98XXXXXXXX"
             className={`mt-1.5 w-full rounded-sm border px-4 py-2.5 text-sm text-foreground transition-colors focus:outline-none ${
@@ -363,11 +354,8 @@ export function GeneralInquiryForm({
             type="email"
             required
             autoComplete="email"
-            value={emailAddress}
-            onChange={(e) => {
-              setEmailAddress(e.target.value);
-              clearFieldError("emailAddress");
-            }}
+            value={values.emailAddress}
+            onChange={(e) => updateField("emailAddress", e.target.value)}
             aria-invalid={Boolean(errors.emailAddress)}
             placeholder="you@example.com"
             className={`mt-1.5 w-full rounded-sm border px-4 py-2.5 text-sm text-foreground transition-colors focus:outline-none ${
@@ -387,17 +375,18 @@ export function GeneralInquiryForm({
           <span className="block text-xs font-semibold tracking-wider text-navy uppercase">
             Interested In
           </span>
-          <div className="mt-1.5 grid grid-cols-3 gap-2">
+          <div className="mt-1.5 grid grid-cols-2 gap-2.5">
             {GENERAL_INTEREST_OPTIONS.map((opt) => {
-              const active = interestType === opt;
+              const active = values.interestType === opt;
               return (
                 <button
                   key={opt}
                   type="button"
-                  onClick={() => setInterestType(opt)}
+                  aria-pressed={active}
+                  onClick={() => updateField("interestType", opt)}
                   className={`rounded-sm border px-3 py-2.5 text-xs font-semibold tracking-wide transition-colors ${
                     active
-                      ? "border-navy bg-navy text-white"
+                      ? "border-navy bg-navy text-white shadow-xs"
                       : "border-navy/15 bg-surface text-foreground hover:border-gold"
                   }`}
                 >
@@ -406,6 +395,9 @@ export function GeneralInquiryForm({
               );
             })}
           </div>
+          {errors.interestType && (
+            <p className="mt-1.5 text-xs text-red-700">{errors.interestType}</p>
+          )}
         </div>
       </div>
 
@@ -420,8 +412,8 @@ export function GeneralInquiryForm({
           <select
             id="general-property-type"
             name="propertyType"
-            value={propertyType}
-            onChange={(e) => setPropertyType(e.target.value)}
+            value={values.propertyType}
+            onChange={(e) => updateField("propertyType", e.target.value)}
             className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-3.5 py-2.5 text-sm text-foreground focus:border-gold focus:bg-white focus:outline-none"
           >
             {INQUIRY_PROPERTY_TYPES.map((type) => (
@@ -442,8 +434,8 @@ export function GeneralInquiryForm({
           <select
             id="general-location"
             name="propertyLocation"
-            value={propertyLocation}
-            onChange={(e) => setPropertyLocation(e.target.value)}
+            value={values.propertyLocation}
+            onChange={(e) => updateField("propertyLocation", e.target.value)}
             className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-3.5 py-2.5 text-sm text-foreground focus:border-gold focus:bg-white focus:outline-none"
           >
             {INQUIRY_LOCATION_OPTIONS.map((loc) => (
@@ -465,8 +457,8 @@ export function GeneralInquiryForm({
             id="general-budget"
             name="budgetOrPrice"
             type="text"
-            value={budgetOrPrice}
-            onChange={(e) => setBudgetOrPrice(e.target.value)}
+            value={values.budgetOrPrice}
+            onChange={(e) => updateField("budgetOrPrice", e.target.value)}
             placeholder="e.g., 40L – 75L / Flexible"
             className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-4 py-2.5 text-sm text-foreground focus:border-gold focus:bg-white focus:outline-none"
           />
@@ -484,8 +476,8 @@ export function GeneralInquiryForm({
           id="general-message"
           name="message"
           rows={3}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          value={values.message}
+          onChange={(e) => updateField("message", e.target.value)}
           placeholder="Share preferred area pockets, size requirements, or preferred visit dates..."
           className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-4 py-2.5 text-sm text-foreground focus:border-gold focus:bg-white focus:outline-none"
         />
@@ -502,9 +494,12 @@ export function GeneralInquiryForm({
           <select
             id="general-contact-pref"
             name="contactPreference"
-            value={contactPreference}
+            value={values.contactPreference}
             onChange={(e) =>
-              setContactPreference(e.target.value as ContactPreference)
+              updateField(
+                "contactPreference",
+                e.target.value as ContactPreference
+              )
             }
             className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-3.5 py-2.5 text-sm text-foreground focus:border-gold focus:bg-white focus:outline-none"
           >
@@ -522,11 +517,8 @@ export function GeneralInquiryForm({
               id="general-consent"
               name="privacyConsent"
               type="checkbox"
-              checked={privacyConsent}
-              onChange={(e) => {
-                setPrivacyConsent(e.target.checked);
-                clearFieldError("privacyConsent");
-              }}
+              checked={values.privacyConsent}
+              onChange={(e) => updateField("privacyConsent", e.target.checked)}
               aria-invalid={Boolean(errors.privacyConsent)}
               className="mt-1 h-4 w-4 rounded-xs border-navy/30 accent-navy"
             />
