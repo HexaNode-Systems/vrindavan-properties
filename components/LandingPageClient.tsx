@@ -14,7 +14,11 @@ import { ClientRelationshipsSection } from "@/components/ClientRelationshipsSect
 import { BlogPreviewSection } from "@/components/BlogPreviewSection";
 import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
-import type { PropertyCategoryType, SearchCriteria } from "@/data/siteContent";
+import {
+  LOCATION_OPTIONS,
+  type PropertyCategoryType,
+  type SearchCriteria,
+} from "@/data/siteContent";
 
 export function LandingPageClient() {
   const [activeCriteria, setActiveCriteria] = useState<SearchCriteria | null>(
@@ -22,13 +26,43 @@ export function LandingPageClient() {
   );
   const [selectedCategory, setSelectedCategory] =
     useState<PropertyCategoryType>("All");
+  const [contactLocation, setContactLocation] = useState<string>("Vrindavan");
   const [contactInterest, setContactInterest] =
     useState<string>("Residential Plots");
   const [contactMessage, setContactMessage] = useState<string>("");
+  const [contactFormTab, setContactFormTab] = useState<"general" | "sell">(
+    "general"
+  );
 
   function handleApplySearch(criteria: SearchCriteria) {
     setActiveCriteria(criteria);
     setSelectedCategory(criteria.propertyType);
+
+    const locationLabel =
+      LOCATION_OPTIONS.find((l) => l.value === criteria.location)?.label ??
+      "Vrindavan";
+    const resolvedLocation =
+      locationLabel === "All Braj Locations"
+        ? "Flexible Across Braj Region"
+        : locationLabel;
+    const resolvedCategory =
+      criteria.propertyType !== "All"
+        ? criteria.propertyType
+        : "Residential Plots";
+
+    setContactLocation(resolvedLocation);
+    setContactInterest(resolvedCategory);
+
+    if (criteria.intent === "Sell") {
+      setContactFormTab("sell");
+    } else if (criteria.intent === "Consultation") {
+      setContactFormTab("general");
+      setContactMessage(
+        `Requesting property consultation for ${resolvedCategory} in ${resolvedLocation}.`
+      );
+    } else {
+      setContactFormTab("general");
+    }
   }
 
   function handleSelectCategory(category: PropertyCategoryType) {
@@ -42,11 +76,14 @@ export function LandingPageClient() {
   }
 
   function handleRequestConsultation(prefill: {
+    location: string;
     interest: string;
     message: string;
   }) {
+    setContactLocation(prefill.location);
     setContactInterest(prefill.interest);
     setContactMessage(prefill.message);
+    setContactFormTab("general");
     const contactEl = document.getElementById("contact");
     if (contactEl) {
       contactEl.scrollIntoView({ behavior: "smooth" });
@@ -74,10 +111,11 @@ export function LandingPageClient() {
         <ClientRelationshipsSection />
         <BlogPreviewSection />
         <ContactSection
+          defaultLocation={contactLocation}
           interest={contactInterest}
           message={contactMessage}
-          onInterestChange={setContactInterest}
-          onMessageChange={setContactMessage}
+          activeFormTab={contactFormTab}
+          onFormTabChange={setContactFormTab}
         />
       </main>
       <Footer />

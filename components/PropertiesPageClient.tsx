@@ -16,16 +16,23 @@ export function PropertiesPageClient({
 }) {
   const [selectedCategory, setSelectedCategory] =
     useState<PropertyCategoryType>("All");
+  const [contactLocation, setContactLocation] = useState<string>("Vrindavan");
   const [contactInterest, setContactInterest] =
     useState<string>("Residential Plots");
   const [contactMessage, setContactMessage] = useState<string>("");
+  const [contactFormTab, setContactFormTab] = useState<"general" | "sell">(
+    "general"
+  );
 
   function handleRequestConsultation(prefill: {
+    location: string;
     interest: string;
     message: string;
   }) {
+    setContactLocation(prefill.location);
     setContactInterest(prefill.interest);
     setContactMessage(prefill.message);
+    setContactFormTab("general");
     const el = document.getElementById("contact");
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
@@ -43,7 +50,7 @@ export function PropertiesPageClient({
               <p className="text-xs font-semibold tracking-[0.22em] text-gold-light uppercase">
                 Property Portfolio &amp; Advisory
               </p>
-              <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+              <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl">
                 Explore Properties Across Vrindavan &amp; the Braj Region
               </h1>
               <p className="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">
@@ -67,10 +74,11 @@ export function PropertiesPageClient({
         <BrajLocationsSection />
 
         <ContactSection
+          defaultLocation={contactLocation}
           interest={contactInterest}
           message={contactMessage}
-          onInterestChange={setContactInterest}
-          onMessageChange={setContactMessage}
+          activeFormTab={contactFormTab}
+          onFormTabChange={setContactFormTab}
           heading="Share Your Property Requirements"
         />
       </main>

@@ -8,6 +8,7 @@ import {
   PROPERTY_TYPE_OPTIONS,
   VERIFIED_PROPERTIES,
   buildWhatsAppUrl,
+  type BrajLocationKey,
   type PropertyCategoryType,
   type SearchCriteria,
   type VerifiedProperty,
@@ -19,9 +20,62 @@ interface FeaturedPropertiesProps {
   onSelectCategory: (category: PropertyCategoryType) => void;
   onResetFilters: () => void;
   onRequestConsultation: (prefill: {
+    location: string;
     interest: string;
     message: string;
   }) => void;
+}
+
+function resolveMatchingGuideHref(
+  category: PropertyCategoryType,
+  location?: BrajLocationKey
+): { label: string; href: string } {
+  if (category === "Residential Plots") {
+    return {
+      label: "View Residential Plots Guide",
+      href: "/residential-plots-in-vrindavan",
+    };
+  }
+  if (category === "Flats & Apartments") {
+    return {
+      label: "View Flats in Vrindavan Guide",
+      href: "/flats-in-vrindavan",
+    };
+  }
+  if (category === "Independent Houses & Villas") {
+    return {
+      label: "View Houses for Sale Guide",
+      href: "/houses-for-sale-in-vrindavan",
+    };
+  }
+  if (category === "Investment Properties") {
+    return {
+      label: "View Property Investment Guide",
+      href: "/property-investment-in-vrindavan",
+    };
+  }
+  if (location === "mathura") {
+    return {
+      label: "Explore Properties in Mathura",
+      href: "/properties-in-mathura",
+    };
+  }
+  if (location === "govardhan") {
+    return {
+      label: "Explore Properties in Govardhan",
+      href: "/properties-in-govardhan",
+    };
+  }
+  if (location === "barsana") {
+    return {
+      label: "Explore Properties in Barsana",
+      href: "/properties-in-barsana",
+    };
+  }
+  return {
+    label: "Explore Properties in Vrindavan",
+    href: "/properties-in-vrindavan",
+  };
 }
 
 export function FeaturedProperties({
@@ -53,7 +107,7 @@ export function FeaturedProperties({
 
   const selectedLocationLabel =
     LOCATION_OPTIONS.find((l) => l.value === activeCriteria?.location)?.label ??
-    "Vrindavan & Braj Region";
+    "Vrindavan";
 
   const effectiveInterest =
     selectedCategory !== "All"
@@ -61,6 +115,11 @@ export function FeaturedProperties({
       : activeCriteria?.propertyType && activeCriteria.propertyType !== "All"
         ? activeCriteria.propertyType
         : "Residential Plots";
+
+  const matchingGuide = resolveMatchingGuideHref(
+    selectedCategory,
+    activeCriteria?.location
+  );
 
   const prefillMessage = [
     `Hello Vrindavan Properties, I am looking for ${effectiveInterest} in ${selectedLocationLabel}`,
@@ -72,7 +131,7 @@ export function FeaturedProperties({
     <section
       id="properties"
       aria-labelledby="verified-inventory-heading"
-      className="bg-white py-20 sm:py-24"
+      className="scroll-mt-24 bg-white py-20 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -82,7 +141,7 @@ export function FeaturedProperties({
             </p>
             <h2
               id="verified-inventory-heading"
-              className="mt-3 font-serif text-3xl font-semibold tracking-tight text-navy sm:text-4xl"
+              className="mt-3 font-display text-3xl font-semibold tracking-tight text-navy sm:text-4xl"
             >
               Verified Property Availability
             </h2>
@@ -162,15 +221,15 @@ export function FeaturedProperties({
                 <span className="inline-flex items-center gap-2 rounded-sm border border-gold/45 bg-white px-3 py-1 text-[11px] font-semibold tracking-wider text-navy uppercase">
                   Direct Consultation Inventory
                 </span>
-                <h3 className="mt-4 font-serif text-2xl font-semibold text-navy sm:text-3xl">
+                <h3 className="mt-4 font-display text-2xl font-semibold text-navy sm:text-3xl">
                   Public Online Inventory Is Currently Shared Upon Direct
                   Verification
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted sm:text-base">
                   To ensure you never encounter outdated availability or
                   misleading asking prices, Vrindavan Properties does not
-                  display placeholder listings. Current verified plots, flats,
-                  and independent homes matching{" "}
+                  display placeholder listings. Current verified options
+                  matching{" "}
                   <strong className="font-semibold text-navy">
                     {effectiveInterest}
                   </strong>{" "}
@@ -182,31 +241,41 @@ export function FeaturedProperties({
                 </p>
 
                 <div className="mt-6 flex flex-wrap items-center gap-3.5">
-                  <a
-                    href={buildWhatsAppUrl(prefillMessage)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-sm bg-navy px-6 py-3 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-navy-dark"
-                  >
-                    Request Verified Options on WhatsApp
-                  </a>
                   <button
                     type="button"
                     onClick={() =>
                       onRequestConsultation({
+                        location:
+                          selectedLocationLabel === "All Braj Locations"
+                            ? "Flexible Across Braj Region"
+                            : selectedLocationLabel,
                         interest: effectiveInterest,
                         message: prefillMessage,
                       })
                     }
-                    className="inline-flex items-center justify-center rounded-sm border border-navy bg-white px-6 py-3 text-xs font-semibold tracking-wider text-navy uppercase transition-colors hover:bg-navy hover:text-white"
+                    className="inline-flex items-center justify-center rounded-sm bg-navy px-6 py-3 text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:bg-navy-dark"
                   >
-                    Fill Enquiry Brief
+                    Fill Inquiry Form
                   </button>
+                  <Link
+                    href={matchingGuide.href}
+                    className="inline-flex items-center justify-center rounded-sm border border-navy bg-white px-5 py-3 text-xs font-semibold tracking-wider text-navy uppercase transition-colors hover:bg-navy hover:text-white"
+                  >
+                    {matchingGuide.label}
+                  </Link>
+                  <a
+                    href={buildWhatsAppUrl(prefillMessage)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center rounded-sm border border-gold/60 bg-gold/15 px-5 py-3 text-xs font-semibold tracking-wider text-navy uppercase transition-colors hover:bg-gold/25"
+                  >
+                    WhatsApp Options
+                  </a>
                   <a
                     href={BUSINESS_CONTACT.phoneHref}
                     className="text-xs font-semibold text-navy underline decoration-gold underline-offset-4 hover:text-gold"
                   >
-                    Or Call {BUSINESS_CONTACT.phoneDisplay}
+                    Call {BUSINESS_CONTACT.phoneDisplay}
                   </a>
                 </div>
               </div>
@@ -279,7 +348,7 @@ export function FeaturedProperties({
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-6 sm:p-7">
-                  <h3 className="font-serif text-xl font-semibold text-navy sm:text-2xl">
+                  <h3 className="font-display text-xl font-semibold text-navy sm:text-2xl">
                     {listing.title}
                   </h3>
                   <p className="mt-2.5 text-sm leading-relaxed text-muted">
@@ -293,6 +362,7 @@ export function FeaturedProperties({
                       type="button"
                       onClick={() =>
                         onRequestConsultation({
+                          location: listing.locality,
                           interest: listing.category,
                           message: `I would like verified details regarding ${listing.title} (${listing.locality}).`,
                         })

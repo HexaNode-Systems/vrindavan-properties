@@ -34,17 +34,26 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
       propertyType,
       purpose,
     });
-    const el = document.getElementById("properties");
+
+    const targetId = intent === "Buy" ? "properties" : "contact";
+    const el = document.getElementById(targetId);
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
     }
   }
 
+  const submitLabel =
+    intent === "Sell"
+      ? "List Your Property"
+      : intent === "Consultation"
+        ? "Book Consultation"
+        : "Find Options";
+
   return (
     <section
       id="home"
       aria-label="Hero"
-      className="relative isolate flex min-h-[650px] flex-col justify-center overflow-hidden bg-navy-dark py-16 sm:py-20 lg:min-h-[730px] lg:py-24"
+      className="relative isolate flex min-h-[calc(100svh-72px)] flex-col justify-center overflow-hidden bg-navy-dark py-8 sm:py-10 lg:min-h-[calc(100svh-80px)] lg:py-12"
     >
       <Image
         src="/images/hero-residence.jpg"
@@ -75,21 +84,21 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
             </span>
           </div>
 
-          <h1 className="mt-6 font-serif text-4xl font-semibold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <h1 className="mt-4 font-display text-3xl font-semibold leading-[1.12] tracking-tight text-white sm:mt-5 sm:text-5xl lg:text-[3.35rem]">
             Trusted Real Estate Guidance in Vrindavan &amp; the Braj Region.
           </h1>
 
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg">
+          <p className="mt-4 max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base lg:text-lg">
             Vrindavan Properties provides personalized, transparent property
             consultation for residential plots, flats, independent homes, and
             buy/sell enquiries across Vrindavan, Mathura, Govardhan, and
             Barsana.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
+          <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-7 sm:gap-4">
             <Link
-              href="/properties"
-              className="inline-flex items-center justify-center gap-2 rounded-sm bg-gold px-7 py-3.5 text-sm font-semibold tracking-wide text-navy-dark shadow-md transition-all duration-200 hover:bg-gold-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+              href="#properties"
+              className="inline-flex items-center justify-center gap-2 rounded-sm bg-gold px-6 py-3 text-sm font-semibold tracking-wide text-navy-dark shadow-md transition-all duration-200 hover:bg-gold-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:px-7 sm:py-3.5"
             >
               Explore Properties
               <svg
@@ -110,7 +119,7 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
               href={BUSINESS_CONTACT.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-sm border border-gold/60 bg-navy-dark/75 px-6 py-3.5 text-sm font-semibold tracking-wide text-gold-light backdrop-blur-sm transition-all duration-200 hover:border-gold hover:bg-navy-dark hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+              className="inline-flex items-center justify-center gap-2 rounded-sm border border-gold/60 bg-navy-dark/75 px-5 py-3 text-sm font-semibold tracking-wide text-gold-light backdrop-blur-sm transition-all duration-200 hover:border-gold hover:bg-navy-dark hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:px-6 sm:py-3.5"
             >
               <svg
                 className="h-4 w-4 shrink-0"
@@ -125,7 +134,7 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
 
             <a
               href={BUSINESS_CONTACT.phoneHref}
-              className="inline-flex items-center justify-center rounded-sm border border-white/35 bg-white/10 px-6 py-3.5 text-sm font-semibold tracking-wide text-white backdrop-blur-sm transition-all duration-200 hover:border-gold hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+              className="inline-flex items-center justify-center rounded-sm border border-white/35 bg-white/10 px-5 py-3 text-sm font-semibold tracking-wide text-white backdrop-blur-sm transition-all duration-200 hover:border-gold hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-navy sm:px-6 sm:py-3.5"
             >
               Call {BUSINESS_CONTACT.phoneDisplay}
             </a>
@@ -133,9 +142,9 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
         </div>
 
         {/* Property Requirement Finder */}
-        <div className="mt-10 animate-fade-up-delay-1 sm:mt-12">
-          <div className="rounded-md border border-white/15 bg-white/95 p-4 shadow-2xl backdrop-blur-md sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-navy/10 pb-4">
+        <div className="mt-7 animate-fade-up-delay-1 sm:mt-8 lg:mt-9">
+          <div className="rounded-md border border-white/15 bg-white/95 p-4 shadow-2xl backdrop-blur-md sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-navy/10 pb-3.5">
               <div
                 role="tablist"
                 aria-label="Property advisory mode"
@@ -150,7 +159,7 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
                       role="tab"
                       aria-selected={active}
                       onClick={() => setIntent(tab)}
-                      className={`rounded-sm px-4 py-2 text-xs font-semibold tracking-wider uppercase transition-all duration-200 sm:px-5 sm:text-sm ${
+                      className={`rounded-sm px-4 py-1.5 text-xs font-semibold tracking-wider uppercase transition-all duration-200 sm:px-5 sm:text-sm ${
                         active
                           ? "bg-navy text-white shadow-sm"
                           : "text-foreground/75 hover:text-navy"
@@ -162,13 +171,17 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
                 })}
               </div>
               <p className="text-xs text-muted">
-                Filter verified listings or prepare a personalized requirement brief
+                {intent === "Sell"
+                  ? "Jump directly to the List / Sell Your Property form"
+                  : intent === "Consultation"
+                    ? "Schedule a personalized consultation with our team"
+                    : "Explore property guides or prepare your requirement brief"}
               </p>
             </div>
 
             <form
               onSubmit={handleSubmit}
-              className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+              className="mt-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
             >
               <div>
                 <label
@@ -183,7 +196,7 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
                   onChange={(e) =>
                     setLocation(e.target.value as BrajLocationKey)
                   }
-                  className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-3.5 py-2.5 text-sm text-foreground transition-colors focus:border-gold focus:bg-white focus:outline-none"
+                  className="mt-1 w-full rounded-sm border border-navy/15 bg-surface px-3.5 py-2.5 text-sm text-foreground transition-colors focus:border-gold focus:bg-white focus:outline-none"
                 >
                   {LOCATION_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -206,7 +219,7 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
                   onChange={(e) =>
                     setPropertyType(e.target.value as PropertyCategoryType)
                   }
-                  className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-3.5 py-2.5 text-sm text-foreground transition-colors focus:border-gold focus:bg-white focus:outline-none"
+                  className="mt-1 w-full rounded-sm border border-navy/15 bg-surface px-3.5 py-2.5 text-sm text-foreground transition-colors focus:border-gold focus:bg-white focus:outline-none"
                 >
                   {PROPERTY_TYPE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -227,7 +240,7 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
                   id="hero-purpose"
                   value={purpose}
                   onChange={(e) => setPurpose(e.target.value)}
-                  className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-3.5 py-2.5 text-sm text-foreground transition-colors focus:border-gold focus:bg-white focus:outline-none"
+                  className="mt-1 w-full rounded-sm border border-navy/15 bg-surface px-3.5 py-2.5 text-sm text-foreground transition-colors focus:border-gold focus:bg-white focus:outline-none"
                 >
                   {PURPOSE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -253,7 +266,7 @@ export function HeroSection({ onApplySearch }: HeroSectionProps) {
                     <circle cx="11" cy="11" r="8" />
                     <path d="m21 21-4.3-4.3" strokeLinecap="round" />
                   </svg>
-                  Find Options
+                  {submitLabel}
                 </button>
               </div>
             </form>

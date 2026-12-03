@@ -10,9 +10,9 @@ interface ContactSectionProps {
   message?: string;
   defaultLocation?: string;
   defaultIntent?: "Buy" | "Sell" | "Consultation";
+  activeFormTab?: "general" | "sell";
+  onFormTabChange?: (tab: "general" | "sell") => void;
   showBothForms?: boolean;
-  onInterestChange?: (value: string) => void;
-  onMessageChange?: (value: string) => void;
   heading?: string;
   subheading?: string;
 }
@@ -35,19 +35,31 @@ export function ContactSection({
   message = "",
   defaultLocation = "Vrindavan",
   defaultIntent = "Buy",
+  activeFormTab,
+  onFormTabChange,
   showBothForms = false,
   heading = "Start Your Property Inquiry",
   subheading = "Reach out directly by phone or WhatsApp, visit our Chaitanya Vihar office, or submit either our General Property Inquiry or List / Sell Your Property form below.",
 }: ContactSectionProps) {
-  const [activeTab, setActiveTab] = useState<"general" | "sell">(
+  const [localTab, setLocalTab] = useState<"general" | "sell">(
     defaultIntent === "Sell" ? "sell" : "general"
   );
+
+  const currentTab = activeFormTab ?? localTab;
+
+  function handleTabSelect(tab: "general" | "sell") {
+    if (onFormTabChange) {
+      onFormTabChange(tab);
+    } else {
+      setLocalTab(tab);
+    }
+  }
 
   return (
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="border-t border-navy/10 bg-surface py-20 sm:py-24"
+      className="scroll-mt-24 border-t border-navy/10 bg-surface py-20 sm:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
@@ -207,7 +219,7 @@ export function ContactSection({
               <>
                 <div
                   id="general-inquiry"
-                  className="rounded-md border border-navy/12 bg-white p-6 shadow-sm sm:p-8"
+                  className="scroll-mt-24 rounded-md border border-navy/12 bg-white p-6 shadow-sm sm:p-8"
                 >
                   <div className="mb-6 border-b border-navy/10 pb-4">
                     <span className="inline-block rounded-sm bg-surface px-2.5 py-1 text-[11px] font-semibold tracking-wider text-gold uppercase">
@@ -231,7 +243,7 @@ export function ContactSection({
 
                 <div
                   id="sell-property"
-                  className="rounded-md border border-navy/12 bg-white p-6 shadow-sm sm:p-8"
+                  className="scroll-mt-24 rounded-md border border-navy/12 bg-white p-6 shadow-sm sm:p-8"
                 >
                   <div className="mb-6 border-b border-navy/10 pb-4">
                     <span className="inline-block rounded-sm bg-surface px-2.5 py-1 text-[11px] font-semibold tracking-wider text-gold uppercase">
@@ -246,6 +258,7 @@ export function ContactSection({
                     </p>
                   </div>
                   <SellPropertyForm
+                    key={`both-sell-${defaultLocation}-${interest}`}
                     defaultLocation={
                       defaultLocation === "Vrindavan" ? "" : defaultLocation
                     }
@@ -264,17 +277,17 @@ export function ContactSection({
                     <button
                       type="button"
                       role="tab"
-                      aria-selected={activeTab === "general"}
-                      onClick={() => setActiveTab("general")}
+                      aria-selected={currentTab === "general"}
+                      onClick={() => handleTabSelect("general")}
                       className={`rounded-sm px-4 py-3 text-left transition-all ${
-                        activeTab === "general"
+                        currentTab === "general"
                           ? "bg-navy text-white shadow-xs"
                           : "text-navy hover:bg-white"
                       }`}
                     >
                       <span
                         className={`block text-[10px] font-semibold tracking-wider uppercase ${
-                          activeTab === "general"
+                          currentTab === "general"
                             ? "text-gold-light"
                             : "text-gold"
                         }`}
@@ -289,17 +302,17 @@ export function ContactSection({
                     <button
                       type="button"
                       role="tab"
-                      aria-selected={activeTab === "sell"}
-                      onClick={() => setActiveTab("sell")}
+                      aria-selected={currentTab === "sell"}
+                      onClick={() => handleTabSelect("sell")}
                       className={`rounded-sm px-4 py-3 text-left transition-all ${
-                        activeTab === "sell"
+                        currentTab === "sell"
                           ? "bg-navy text-white shadow-xs"
                           : "text-navy hover:bg-white"
                       }`}
                     >
                       <span
                         className={`block text-[10px] font-semibold tracking-wider uppercase ${
-                          activeTab === "sell" ? "text-gold-light" : "text-gold"
+                          currentTab === "sell" ? "text-gold-light" : "text-gold"
                         }`}
                       >
                         Form B &middot; Property Owners
@@ -311,23 +324,26 @@ export function ContactSection({
                   </div>
 
                   <p className="mt-3 text-xs text-muted">
-                    {activeTab === "general"
+                    {currentTab === "general"
                       ? "Submit a buying, renting, or investment consultation request."
                       : "Submit property specifications to list or sell your property with Vrindavan Properties."}
                   </p>
                 </div>
 
-                {activeTab === "general" ? (
+                {currentTab === "general" ? (
                   <GeneralInquiryForm
-                    key={`both-${defaultLocation}-${interest}-${message}`}
+                    key={`tab-${defaultLocation}-${interest}-${message}`}
                     defaultLocation={defaultLocation}
                     defaultPropertyType={interest}
                     defaultMessage={message}
                   />
                 ) : (
                   <SellPropertyForm
+                    key={`tab-sell-${defaultLocation}-${interest}`}
                     defaultLocation={
-                      defaultIntent === "Sell" ? defaultLocation : ""
+                      defaultIntent === "Sell" || defaultLocation !== "Vrindavan"
+                        ? defaultLocation
+                        : ""
                     }
                     defaultPropertyType={interest}
                   />
