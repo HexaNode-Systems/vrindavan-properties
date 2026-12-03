@@ -813,7 +813,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
       "Hello Vrindavan Properties, I want to buy property in Vrindavan and would like to schedule a consultation.",
     overviewHeading: "How Vrindavan Properties Helps You Buy With Confidence",
     overviewParagraphs: [
-      "Buying property—especially in another city—can feel overwhelming when listings are scattered and information online is inconsistent. Founded by Jitendra Kumar in Chaitanya Vihar, Vrindavan Properties helps buyers slow down, clarify real priorities, and inspect options thoroughly.",
+      "Buying property—especially in another city—can feel overwhelming when listings are scattered and information online is inconsistent. Led by Satyam Shukla in Chaitanya Vihar, Vrindavan Properties helps buyers slow down, clarify real priorities, and inspect options thoroughly.",
       "We do not push unverified listings or pressure quick bookings. Instead, we align your search around genuine availability, physical site evaluation, and clear legal verification steps.",
     ],
     highlightsHeading: "Our 4-Stage Buyer Advisory Workflow",
@@ -862,7 +862,7 @@ export const SEO_PAGES: Record<string, SeoPageConfig> = {
       {
         question: "How do I share my buying brief right now?",
         answer:
-          "Fill out the Buy enquiry form below or tap WhatsApp Enquiry to message Jitendra Kumar and the Vrindavan Properties office directly.",
+          "Fill out the Buy enquiry form below or tap WhatsApp Enquiry to message Satyam Shukla and the Vrindavan Properties office directly.",
       },
     ],
     relatedPageSlugs: [

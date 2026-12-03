@@ -6,7 +6,7 @@ interface FounderSectionProps {
   showAboutLink?: boolean;
 }
 
-const FOUNDER_PRINCIPLES = [
+const OWNER_PRINCIPLES = [
   {
     title: "Customer-Oriented Guidance",
     text: "Every property search begins with listening carefully to your family goals, purpose, and budget comfort.",
@@ -24,8 +24,8 @@ const FOUNDER_PRINCIPLES = [
 export function FounderSection({ showAboutLink = true }: FounderSectionProps) {
   return (
     <section
-      id="founder"
-      aria-labelledby="founder-heading"
+      id="owner"
+      aria-labelledby="owner-heading"
       className="bg-white py-20 sm:py-24 lg:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -52,7 +52,7 @@ export function FounderSection({ showAboutLink = true }: FounderSectionProps) {
                   <p className="text-[11px] font-semibold tracking-[0.22em] text-gold-light uppercase">
                     Leadership
                   </p>
-                  <p className="mt-1 font-serif text-xl font-semibold">
+                  <p className="mt-1 font-display text-xl font-semibold">
                     {BUSINESS_CONTACT.founder.name}
                   </p>
                   <p className="text-xs text-white/80">
@@ -65,11 +65,11 @@ export function FounderSection({ showAboutLink = true }: FounderSectionProps) {
 
           <div className="lg:col-span-7">
             <p className="text-xs font-semibold tracking-[0.22em] text-gold uppercase">
-              Meet the Founder
+              Meet the Owner
             </p>
             <h2
-              id="founder-heading"
-              className="mt-3 font-serif text-3xl font-semibold leading-tight tracking-tight text-navy sm:text-4xl"
+              id="owner-heading"
+              className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-navy sm:text-4xl"
             >
               {BUSINESS_CONTACT.founder.name} &mdash;{" "}
               <span className="text-navy/85">
@@ -77,20 +77,19 @@ export function FounderSection({ showAboutLink = true }: FounderSectionProps) {
               </span>
             </h2>
             <p className="mt-5 text-base leading-relaxed text-muted">
-              Founded with a commitment to steady, trustworthy consultation,
-              Vrindavan Properties guides buyers and property owners across the
-              Braj region with clarity and personal accountability.
+              Committed to steady, trustworthy consultation, Vrindavan
+              Properties guides buyers and property owners across the Braj
+              region with clarity and personal accountability.
             </p>
             <p className="mt-4 text-base leading-relaxed text-muted">
-              Under the direction of {BUSINESS_CONTACT.founder.name}, the firm
-              prioritizes honest conversations over rushed sales—helping
-              families, devotees, and property sellers explore opportunities in
-              Vrindavan, Mathura, Govardhan, and Barsana with clear local
-              understanding.
+              Led by {BUSINESS_CONTACT.founder.name}, the firm prioritizes honest
+              conversations over rushed sales—helping families, devotees, and
+              property sellers explore opportunities in Vrindavan, Mathura,
+              Govardhan, and Barsana with clear local understanding.
             </p>
 
             <div className="mt-8 space-y-4 border-t border-navy/10 pt-7">
-              {FOUNDER_PRINCIPLES.map((item) => (
+              {OWNER_PRINCIPLES.map((item) => (
                 <div key={item.title} className="flex items-start gap-3.5">
                   <span
                     className="mt-2 h-2 w-2 shrink-0 rounded-full bg-gold"

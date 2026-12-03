@@ -11,13 +11,13 @@ import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
   title:
-    "About Vrindavan Properties | Founder Jitendra Kumar & Braj Advisory",
+    "About Vrindavan Properties | Owner Satyam Shukla & Braj Advisory",
   description:
-    "Learn about Vrindavan Properties, founded by Jitendra Kumar in Chaitanya Vihar, Vrindavan. Customer-oriented real estate consultation across Vrindavan, Mathura, Govardhan, and Barsana.",
+    "Learn about Vrindavan Properties, led by owner Satyam Shukla in Chaitanya Vihar, Vrindavan. Customer-oriented real estate consultation across Vrindavan, Mathura, Govardhan, and Barsana.",
   path: "/about",
   keywords: [
     "About Vrindavan Properties",
-    "Jitendra Kumar Vrindavan Properties",
+    "Satyam Shukla Vrindavan Properties",
     "Property Consultant in Vrindavan",
     "Real Estate Consultancy Vrindavan",
   ],
@@ -43,7 +43,7 @@ export default function AboutPage() {
               <p className="text-xs font-semibold tracking-[0.22em] text-gold-light uppercase">
                 Our Consultancy
               </p>
-              <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+              <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl">
                 About Vrindavan Properties
               </h1>
               <p className="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">

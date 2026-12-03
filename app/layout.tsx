@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DM_Sans, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import { JsonLd } from "@/components/JsonLd";
 import { MobileStickyBar } from "@/components/MobileStickyBar";
@@ -11,17 +11,19 @@ import {
 } from "@/lib/seo";
 import "./globals.css";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const inter = localFont({
+  src: "../fonts/Inter-latin.woff2",
+  variable: "--font-inter",
+  weight: "100 900",
+  style: "normal",
   display: "swap",
 });
 
-const playfairDisplay = Playfair_Display({
-  variable: "--font-playfair-display",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const spaceGrotesk = localFont({
+  src: "../fonts/SpaceGrotesk-latin.woff2",
+  variable: "--font-space-grotesk",
+  weight: "300 700",
+  style: "normal",
   display: "swap",
 });
 
@@ -92,7 +94,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${dmSans.variable} ${playfairDisplay.variable} h-full antialiased`}
+      className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-surface text-foreground font-sans selection:bg-gold/25 selection:text-navy">
         <JsonLd

@@ -20,8 +20,9 @@
   --color-gold-light: var(--gold-light);
   --color-surface: var(--surface);
   --color-muted: var(--muted);
-  --font-sans: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
-  --font-serif: var(--font-playfair-display), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-space-grotesk), system-ui, -apple-system, sans-serif;
 }
 
 html {
@@ -30,10 +31,35 @@ html {
 }
 
 body {
-  background-color: var(--background);
+  background-color: var(--surface);
   color: var(--foreground);
   font-family: var(--font-sans);
   overflow-x: clip;
+}
+
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  header nav,
+  button,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  p,
+  input,
+  select,
+  textarea,
+  label,
+  dd,
+  dt,
+  li {
+    font-family: var(--font-sans);
+  }
 }
 
 @keyframes fadeInUp {

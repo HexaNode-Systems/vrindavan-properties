@@ -80,15 +80,17 @@ export function buildOrganizationSchema() {
     "@id": `${SITE_URL}/#organization`,
     name: BUSINESS_CONTACT.legalName,
     url: SITE_URL,
+    email: BUSINESS_CONTACT.adminEmail,
     logo: `${SITE_URL}${BUSINESS_CONTACT.logo}`,
     founder: {
       "@type": "Person",
       name: BUSINESS_CONTACT.founder.name,
-      jobTitle: "Founder",
+      jobTitle: "Owner",
     },
     contactPoint: {
       "@type": "ContactPoint",
       telephone: BUSINESS_CONTACT.phoneSchema,
+      email: BUSINESS_CONTACT.adminEmail,
       contactType: "customer service",
       areaServed: ["Vrindavan", "Mathura", "Govardhan", "Barsana"],
       availableLanguage: ["en", "hi"],
@@ -115,12 +117,13 @@ export function buildRealEstateAgentSchema() {
       "Real estate consultancy in Vrindavan, Uttar Pradesh providing personalized guidance for residential plots, flats, houses, and property buying or selling across Vrindavan, Mathura, Govardhan, and Barsana.",
     url: SITE_URL,
     telephone: BUSINESS_CONTACT.phoneSchema,
+    email: BUSINESS_CONTACT.adminEmail,
     image: `${SITE_URL}${BUSINESS_CONTACT.logo}`,
     logo: `${SITE_URL}${BUSINESS_CONTACT.logo}`,
     founder: {
       "@type": "Person",
       name: BUSINESS_CONTACT.founder.name,
-      jobTitle: "Founder",
+      jobTitle: "Owner",
     },
     address: {
       "@type": "PostalAddress",

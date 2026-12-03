@@ -105,6 +105,17 @@ export function Footer() {
               </li>
               <li>
                 <span className="block text-xs font-medium text-white/50 uppercase">
+                  Email
+                </span>
+                <a
+                  href={`mailto:${BUSINESS_CONTACT.adminEmail}`}
+                  className="mt-1 inline-block break-all font-medium text-white transition-colors hover:text-gold-light"
+                >
+                  {BUSINESS_CONTACT.adminEmail}
+                </a>
+              </li>
+              <li>
+                <span className="block text-xs font-medium text-white/50 uppercase">
                   WhatsApp
                 </span>
                 <a
@@ -120,11 +131,20 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/60 sm:flex-row sm:items-center">
-          <p>&copy; 2026 Vrindavan Properties. All rights reserved.</p>
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/65 sm:flex-row sm:items-center">
           <p>
-            Founder: {BUSINESS_CONTACT.founder.name} &middot; Serving Vrindavan,
-            Mathura, Govardhan &amp; Barsana.
+            &copy; 2026 Vrindavan Properties. All rights reserved. &middot;
+            Owner: {BUSINESS_CONTACT.founder.name}
+          </p>
+          <p>
+            <a
+              href="https://www.appnix.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/70 underline decoration-white/25 underline-offset-4 transition-colors hover:text-gold-light hover:decoration-gold-light"
+            >
+              Designed &amp; Developed by Appnix Technologies
+            </a>
           </p>
         </div>
       </div>

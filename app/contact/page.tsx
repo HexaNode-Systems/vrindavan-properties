@@ -6,15 +6,15 @@ import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
   title:
-    "Contact Vrindavan Properties | Chaitanya Vihar Office & WhatsApp Consultation",
+    "Contact Vrindavan Properties | General Inquiry & Sell Property Forms",
   description:
-    "Contact Vrindavan Properties at Plot No. 30, Papdi Chauraha, Chaitanya Vihar Phase 1, Vrindavan, UP 281121. Call or WhatsApp +91 9927744794 for buy/sell property consultation.",
+    "Contact Vrindavan Properties (Owner: Satyam Shukla) at Plot No. 30, Papdi Chauraha, Chaitanya Vihar Phase 1, Vrindavan, UP 281121. Submit a General Property Inquiry or List / Sell Your Property.",
   path: "/contact",
   keywords: [
     "Contact Vrindavan Properties",
     "Vrindavan Properties phone number",
+    "Satyam Shukla Vrindavan Properties",
     "Chaitanya Vihar Vrindavan property consultant",
-    "Property Dealer in Vrindavan",
   ],
   image: "/images/about-interior.jpg",
   imageAlt: "Vrindavan Properties office consultation lounge",
@@ -38,21 +38,22 @@ export default function ContactPage() {
               <p className="text-xs font-semibold tracking-[0.22em] text-gold-light uppercase">
                 Get in Touch
               </p>
-              <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-white sm:text-5xl">
+              <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-5xl">
                 Contact Vrindavan Properties
               </h1>
               <p className="mt-4 text-base leading-relaxed text-white/85 sm:text-lg">
-                Connect with Jitendra Kumar and our Chaitanya Vihar office by
-                phone, WhatsApp, or in person for buy, sell, and Braj region
-                property consultation.
+                Connect with Satyam Shukla and our Chaitanya Vihar office by
+                phone, WhatsApp, email, or submit either our General Property
+                Inquiry or List / Sell Your Property form below.
               </p>
             </div>
           </div>
         </section>
 
         <ContactSection
-          heading="Send a Buy, Sell, or Consultation Enquiry"
-          subheading="Visit us at Plot No. 30, Papdi Chauraha, Chaitanya Vihar Phase 1, Vrindavan, or prepare your WhatsApp brief below."
+          showBothForms
+          heading="Send a General or Property Selling Inquiry"
+          subheading="Visit us at Plot No. 30, Papdi Chauraha, Chaitanya Vihar Phase 1, Vrindavan, or submit the form that matches your need."
         />
       </main>
       <Footer />
