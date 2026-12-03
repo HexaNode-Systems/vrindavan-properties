@@ -1,40 +1,60 @@
-export type SearchIntent = "Buy" | "Rent" | "Commercial";
+export type SearchIntent = "Buy" | "Sell" | "Consultation";
 
 export type PropertyCategoryType =
   | "All"
-  | "Residential Properties"
-  | "Commercial Properties"
   | "Residential Plots"
+  | "Flats & Apartments"
+  | "Independent Houses & Villas"
+  | "Commercial Properties"
   | "Investment Properties";
+
+export type BrajLocationKey =
+  | "all"
+  | "vrindavan"
+  | "mathura"
+  | "govardhan"
+  | "barsana";
 
 export interface SearchCriteria {
   intent: SearchIntent;
-  location: string;
+  location: BrajLocationKey;
   propertyType: PropertyCategoryType;
-  budget: string;
+  purpose: string;
 }
 
-export interface DemoListing {
+export interface VerifiedProperty {
   id: string;
   title: string;
   category: Exclude<PropertyCategoryType, "All">;
-  intent: SearchIntent;
-  locationLabel: string;
-  locationFilterKey: string;
-  budgetTier: string;
+  intent: "Buy" | "Rent" | "Commercial";
+  location: Exclude<BrajLocationKey, "all">;
+  locality: string;
   specs: string[];
-  priceLabel: string;
+  priceDisplay: string;
   summary: string;
   image: string;
   imageAlt: string;
+  verifiedDate: string;
 }
 
-export interface CategoryItem {
+export interface CategoryShowcaseItem {
   id: string;
   title: Exclude<PropertyCategoryType, "All">;
   subtitle: string;
   description: string;
-  targetIntent: SearchIntent;
+  href: string;
+  image: string;
+  imageAlt: string;
+}
+
+export interface LocationPortalItem {
+  id: Exclude<BrajLocationKey, "all">;
+  name: string;
+  regionLabel: string;
+  summary: string;
+  href: string;
+  image: string;
+  imageAlt: string;
 }
 
 export interface WhyChooseItem {
@@ -49,179 +69,200 @@ export interface ProcessStep {
   description: string;
 }
 
-export interface PlaceholderTestimonial {
+export interface ClientRelationship {
   id: string;
-  clientLabel: string;
-  roleLabel: string;
-  placeholderQuote: string;
+  name: string;
+  label: string;
 }
 
+export const SITE_URL = "https://vrindavanproperties.co";
+
+const WHATSAPP_NUMBER = "919927744794";
+const WHATSAPP_DEFAULT_MESSAGE =
+  "Hello Vrindavan Properties, I would like to enquire about property options in Vrindavan and the Braj region. Please share details.";
+
+export function buildWhatsAppUrl(customMessage?: string): string {
+  const message = customMessage?.trim() || WHATSAPP_DEFAULT_MESSAGE;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
+
+export const BUSINESS_CONTACT = {
+  brandName: "VRINDAVAN PROPERTIES",
+  legalName: "Vrindavan Properties",
+  tagline: "YOUR GOAL, OUR EXPERTISE",
+  domain: SITE_URL,
+  founder: {
+    name: "Jitendra Kumar",
+    designation: "Founder, Vrindavan Properties",
+    image: "/images/owner.jpg",
+    imageAlt: "Jitendra Kumar, Founder of Vrindavan Properties",
+  },
+  logo: "/logo.jpeg",
+  logoAlt: "Vrindavan Properties — Your Goal, Our Expertise",
+  addressLines: [
+    "Plot No. 30, Papdi Chauraha,",
+    "Chaitanya Vihar Phase 1,",
+    "Chaitanya Vihar,",
+    "Vrindavan, Uttar Pradesh 281121, India.",
+  ],
+  fullAddress:
+    "Plot No. 30, Papdi Chauraha, Chaitanya Vihar Phase 1, Chaitanya Vihar, Vrindavan, Uttar Pradesh 281121, India",
+  phoneDisplay: "+91 9927744794",
+  phoneSchema: "+91-9927744794",
+  phoneHref: "tel:+919927744794",
+  whatsappNumber: WHATSAPP_NUMBER,
+  whatsappMessage: WHATSAPP_DEFAULT_MESSAGE,
+  whatsappHref: buildWhatsAppUrl(WHATSAPP_DEFAULT_MESSAGE),
+} as const;
+
 export const NAV_LINKS = [
-  { label: "Home", href: "#home" },
-  { label: "Properties", href: "#properties" },
-  { label: "About Us", href: "#about" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/" },
+  { label: "Properties", href: "/properties" },
+  { label: "About Us", href: "/about" },
+  { label: "Blog", href: "/blog" },
+  { label: "Contact", href: "/contact" },
 ] as const;
 
-export const LOCATION_OPTIONS = [
-  { label: "All Preferred Zones", value: "all" },
-  { label: "Prime Residential Corridor", value: "residential-corridor" },
-  { label: "Central Business District", value: "business-district" },
-  { label: "Planned Residential Sector", value: "planned-sector" },
-  { label: "Emerging Growth Corridor", value: "growth-corridor" },
-] as const;
+export const LOCATION_OPTIONS: { label: string; value: BrajLocationKey }[] = [
+  { label: "All Braj Locations", value: "all" },
+  { label: "Vrindavan", value: "vrindavan" },
+  { label: "Mathura", value: "mathura" },
+  { label: "Govardhan", value: "govardhan" },
+  { label: "Barsana", value: "barsana" },
+];
 
 export const PROPERTY_TYPE_OPTIONS: {
   label: string;
   value: PropertyCategoryType;
 }[] = [
-  { label: "All Categories", value: "All" },
-  { label: "Residential Properties", value: "Residential Properties" },
-  { label: "Commercial Properties", value: "Commercial Properties" },
+  { label: "All Property Types", value: "All" },
   { label: "Residential Plots", value: "Residential Plots" },
+  { label: "Flats & Apartments", value: "Flats & Apartments" },
+  { label: "Independent Houses & Villas", value: "Independent Houses & Villas" },
+  { label: "Commercial Properties", value: "Commercial Properties" },
   { label: "Investment Properties", value: "Investment Properties" },
 ];
 
-export const BUDGET_OPTIONS = [
-  { label: "Flexible / Consultation", value: "all" },
-  { label: "Entry Range (Illustrative)", value: "entry" },
-  { label: "Mid-Segment (Illustrative)", value: "mid" },
-  { label: "Premium Segment (Illustrative)", value: "premium" },
+export const PURPOSE_OPTIONS = [
+  { label: "Flexible / Discuss on Call", value: "flexible" },
+  { label: "Personal Residence / Family Home", value: "residence" },
+  { label: "Spiritual Retreat / Second Home", value: "retreat" },
+  { label: "Long-Term Holding / Land", value: "long-term" },
+  { label: "Selling an Existing Property", value: "sell" },
 ] as const;
 
 export const TRUST_INDICATORS = [
   {
-    title: "Professional Property Consultation",
+    title: "Personalized Property Consultation",
     description:
-      "Structured advisory tailored to your residential, commercial, and land requirements without pressure.",
+      "Focused one-to-one property guidance across Vrindavan, Mathura, Govardhan, and Barsana tailored to your practical goals.",
   },
   {
-    title: "Transparent Assistance",
+    title: "Transparent Communication",
     description:
-      "Clear communication, candid property insights, and guided clarity at every stage of your evaluation.",
+      "Honest discussions around locality context, documentation checks, and next steps without pressure or overstated promises.",
   },
   {
-    title: "Personalized Property Solutions",
+    title: "End-to-End Local Assistance",
     description:
-      "Thoughtfully curated options matched to your preferred location, purpose, and long-term vision.",
+      "Support with requirement shortlisting, coordinated site visits, and buyer-seller communication across the Braj region.",
   },
 ] as const;
 
-export const DEMO_LISTINGS: DemoListing[] = [
-  {
-    id: "demo-res-01",
-    title: "Contemporary Sky Residences",
-    category: "Residential Properties",
-    intent: "Buy",
-    locationLabel: "Prime Residential Corridor (Sample Location)",
-    locationFilterKey: "residential-corridor",
-    budgetTier: "premium",
-    specs: [
-      "Sample Layout: 3 & 4 BHK",
-      "Private Terrace Format",
-      "Illustrative Spec",
-    ],
-    priceLabel: "Details Available Upon Consultation",
-    summary:
-      "Demonstration listing showcasing modern residential apartment architecture. Verified availability and configurations are shared directly during consultation.",
-    image: "/images/property-residential.jpg",
-    imageAlt:
-      "Modern luxury residential apartment building with stone facade and glass balconies",
-  },
-  {
-    id: "demo-com-01",
-    title: "Executive Business Plaza",
-    category: "Commercial Properties",
-    intent: "Commercial",
-    locationLabel: "Central Business District (Sample Location)",
-    locationFilterKey: "business-district",
-    budgetTier: "premium",
-    specs: [
-      "Sample Format: Office & Retail",
-      "Flexible Floorplate",
-      "Illustrative Spec",
-    ],
-    priceLabel: "Details Available Upon Consultation",
-    summary:
-      "Demonstration listing representing Grade-A commercial workspaces and retail storefronts. Verified commercial inventory is curated to client brief.",
-    image: "/images/property-commercial.jpg",
-    imageAlt:
-      "Sleek modern commercial office tower with glass curtain wall and landscaped plaza",
-  },
-  {
-    id: "demo-plot-01",
-    title: "Serene Enclave Land Parcels",
-    category: "Residential Plots",
-    intent: "Buy",
-    locationLabel: "Planned Residential Sector (Sample Location)",
-    locationFilterKey: "planned-sector",
-    budgetTier: "mid",
-    specs: [
-      "Sample Format: Custom Villa Plot",
-      "Gated Avenue Layout",
-      "Illustrative Spec",
-    ],
-    priceLabel: "Details Available Upon Consultation",
-    summary:
-      "Demonstration listing illustrating planned residential plot communities suited for bespoke home construction. Verified plot options are provided on enquiry.",
-    image: "/images/property-plot.jpg",
-    imageAlt:
-      "Aerial view of a master-planned residential plot enclave with tree-lined avenues",
-  },
-  {
-    id: "demo-inv-01",
-    title: "Courtyard Mixed-Use Opportunity",
-    category: "Investment Properties",
-    intent: "Rent",
-    locationLabel: "Emerging Growth Corridor (Sample Location)",
-    locationFilterKey: "growth-corridor",
-    budgetTier: "entry",
-    specs: [
-      "Sample Format: Lease & Yield Focus",
-      "High-Visibility Corner",
-      "Illustrative Spec",
-    ],
-    priceLabel: "Details Available Upon Consultation",
-    summary:
-      "Demonstration listing illustrating long-term investment and leasing opportunities. Verified property briefs are matched individually to investor goals.",
-    image: "/images/property-investment.jpg",
-    imageAlt:
-      "Contemporary mixed-use architectural development with warm lighting at dusk",
-  },
-];
+/**
+ * Verified live property inventory.
+ * Remains intentionally empty until verified property listings with confirmed
+ * availability and pricing are supplied by Vrindavan Properties.
+ */
+export const VERIFIED_PROPERTIES: VerifiedProperty[] = [];
 
-export const PROPERTY_CATEGORIES: CategoryItem[] = [
-  {
-    id: "cat-residential",
-    title: "Residential Properties",
-    subtitle: "Homes & Apartments",
-    description:
-      "Thoughtfully positioned residences, independent homes, and luxury apartments selected for lasting comfort and everyday convenience.",
-    targetIntent: "Buy",
-  },
-  {
-    id: "cat-commercial",
-    title: "Commercial Properties",
-    subtitle: "Offices & Retail",
-    description:
-      "Well-connected workspaces, executive suites, and retail destinations aligned with visibility, accessibility, and operational needs.",
-    targetIntent: "Commercial",
-  },
+export const PROPERTY_CATEGORIES: CategoryShowcaseItem[] = [
   {
     id: "cat-plots",
     title: "Residential Plots",
-    subtitle: "Bespoke Land Parcels",
+    subtitle: "Planned Land Parcels",
     description:
-      "Planned residential land opportunities offering the freedom to design and build a home tailored to your family vision.",
-    targetIntent: "Buy",
+      "Guidance for buyers evaluating residential plots in Vrindavan and nearby Braj corridors, with clarity on surroundings and document checks.",
+    href: "/residential-plots-in-vrindavan",
+    image: "/images/property-plot.jpg",
+    imageAlt:
+      "Aerial view of a planned residential plot community with tree-lined roads",
+  },
+  {
+    id: "cat-flats",
+    title: "Flats & Apartments",
+    subtitle: "Ready & Upcoming Living",
+    description:
+      "Consultation for families and devotees exploring apartment living in Vrindavan, balancing convenience, maintenance, and connectivity.",
+    href: "/flats-in-vrindavan",
+    image: "/images/property-residential.jpg",
+    imageAlt:
+      "Contemporary residential apartment architecture with warm stone facade",
+  },
+  {
+    id: "cat-houses",
+    title: "Independent Houses & Villas",
+    subtitle: "Private Family Homes",
+    description:
+      "Explore independent homes and villas in Vrindavan designed for privacy, multi-generational stays, and tranquil residential living.",
+    href: "/houses-for-sale-in-vrindavan",
+    image: "/images/hero-residence.jpg",
+    imageAlt:
+      "Architectural independent house exterior with landscaped courtyard at twilight",
   },
   {
     id: "cat-investment",
     title: "Investment Properties",
-    subtitle: "Long-Term Value",
+    subtitle: "Long-Term Braj Perspectives",
     description:
-      "Strategic residential and commercial assets evaluated with balanced market perspective for sustainable long-term growth.",
-    targetIntent: "Buy",
+      "Balanced guidance for evaluating residential and commercial opportunities across Vrindavan with careful attention to verification.",
+    href: "/property-investment-in-vrindavan",
+    image: "/images/property-investment.jpg",
+    imageAlt:
+      "Modern mixed-use and residential architectural development illuminated at dusk",
+  },
+];
+
+export const BRAJ_LOCATIONS: LocationPortalItem[] = [
+  {
+    id: "vrindavan",
+    name: "Vrindavan",
+    regionLabel: "Primary Advisory Hub",
+    summary:
+      "Explore residential plots, flats, and independent houses across Chaitanya Vihar, Sunrakh Road, Rukmani Vihar, and key approach roads.",
+    href: "/properties-in-vrindavan",
+    image: "/images/property-residential.jpg",
+    imageAlt: "Residential architecture representative of modern homes in Vrindavan",
+  },
+  {
+    id: "mathura",
+    name: "Mathura",
+    regionLabel: "District Urban Center",
+    summary:
+      "Discover residential colonies, family homes, and well-connected localities across Mathura with practical connectivity to NH-19 and Vrindavan.",
+    href: "/properties-in-mathura",
+    image: "/images/property-commercial.jpg",
+    imageAlt: "Modern urban building facade representing Mathura real estate corridors",
+  },
+  {
+    id: "govardhan",
+    name: "Govardhan",
+    regionLabel: "Serene Braj Destination",
+    summary:
+      "Learn about residential land and second-home considerations around Govardhan with calm surroundings and dedicated local assistance.",
+    href: "/properties-in-govardhan",
+    image: "/images/property-plot.jpg",
+    imageAlt: "Planned green residential enclave suitable for peaceful living near Govardhan",
+  },
+  {
+    id: "barsana",
+    name: "Barsana",
+    regionLabel: "Peaceful Residential Enclave",
+    summary:
+      "Understand residential property options in Barsana for peaceful stays, family plots, and long-term regional connection.",
+    href: "/properties-in-barsana",
+    image: "/images/about-interior.jpg",
+    imageAlt: "Warm tranquil residential interior representing peaceful living in Barsana",
   },
 ];
 
@@ -229,25 +270,25 @@ export const WHY_CHOOSE_ITEMS: WhyChooseItem[] = [
   {
     title: "Personalized Consultation",
     description:
-      "Every conversation begins by listening closely to your priorities—location, budget comfort, timeline, and future plans.",
+      "Every conversation starts with listening carefully to your purpose, preferred locality in Braj, timeline, and budget comfort.",
     icon: "consultation",
   },
   {
-    title: "Transparent Process",
+    title: "Transparent Communication",
     description:
-      "We believe trust is built through clarity, straightforward communication, and honest guidance without hidden agendas.",
+      "Straightforward guidance on locality pros and cons, required verification steps, and realistic next steps without sales pressure.",
     icon: "transparent",
   },
   {
-    title: "Property Guidance",
+    title: "Regional Braj Familiarity",
     description:
-      "From shortlisting relevant options to coordinating site visits and evaluation, we guide every step with care.",
+      "On-ground familiarity across Vrindavan, Mathura, Govardhan, and Barsana helps narrow down options that genuinely fit your brief.",
     icon: "guidance",
   },
   {
-    title: "Customer-Focused Service",
+    title: "Dedicated Buyer & Seller Support",
     description:
-      "Our focus remains on long-term client satisfaction rather than rushed transactions—your goal truly shapes our expertise.",
+      "Whether you plan to buy a home or sell an existing property in Vrindavan, we coordinate visits and discussions with care.",
     icon: "service",
   },
 ];
@@ -255,70 +296,61 @@ export const WHY_CHOOSE_ITEMS: WhyChooseItem[] = [
 export const HOW_IT_WORKS_STEPS: ProcessStep[] = [
   {
     step: "01",
-    title: "Share Your Requirements",
+    title: "Share Your Goal",
     description:
-      "Tell us what you are looking for—residential, commercial, plot, or investment—along with your preferred location and timeline.",
+      "Tell us whether you are buying or selling, your preferred Braj location, property category, and comfort range.",
   },
   {
     step: "02",
-    title: "Explore Properties",
+    title: "Curated Shortlisting",
     description:
-      "Receive a curated shortlist of relevant options aligned with your preferences, saving you hours of unfocused searching.",
+      "We discuss relevant locality pockets and share verified property options matched to your requirements when available.",
   },
   {
     step: "03",
-    title: "Schedule a Visit",
+    title: "Coordinated Site Visits",
     description:
-      "Experience shortlisted properties firsthand with coordinated, unhurried site visits arranged around your schedule.",
+      "Visit shortlisted sites in person at a pace that lets you evaluate roads, surroundings, and neighborhood convenience.",
   },
   {
     step: "04",
-    title: "Get Expert Assistance",
+    title: "Verification & Next Steps",
     description:
-      "Move forward with confidence supported by clear documentation coordination and attentive post-visit consultation.",
+      "Proceed thoughtfully with guidance on standard document checks, registry preparation, and clear buyer-seller coordination.",
   },
 ];
 
-export const PLACEHOLDER_TESTIMONIALS: PlaceholderTestimonial[] = [
+/**
+ * Authorized client names displayed strictly without fabricated quotes,
+ * ratings, dates, photographs, or invented transaction histories.
+ */
+export const CLIENT_RELATIONSHIPS: ClientRelationship[] = [
   {
-    id: "placeholder-1",
-    clientLabel: "Client Name (Placeholder)",
-    roleLabel: "Residential Homebuyer — Placeholder Entry",
-    placeholderQuote:
-      "Placeholder testimonial slot reserved for verified client feedback. Real client experiences regarding residential consultation and site-visit guidance will be published here once approved.",
+    id: "client-rahul",
+    name: "Rahul",
+    label: "Authorized Client Relationship",
   },
   {
-    id: "placeholder-2",
-    clientLabel: "Client Name (Placeholder)",
-    roleLabel: "Commercial Space Client — Placeholder Entry",
-    placeholderQuote:
-      "Placeholder testimonial slot reserved for verified business client feedback. Authentic reviews covering commercial property shortlisting and transparent assistance will replace this text.",
+    id: "client-jitendra",
+    name: "Jitendra",
+    label: "Authorized Client Relationship",
   },
   {
-    id: "placeholder-3",
-    clientLabel: "Client Name (Placeholder)",
-    roleLabel: "Plot & Investment Client — Placeholder Entry",
-    placeholderQuote:
-      "Placeholder testimonial slot reserved for verified investor feedback. Confirmed client reflections on personalized guidance and documentation support will appear here.",
+    id: "client-harshit",
+    name: "Harshit",
+    label: "Authorized Client Relationship",
   },
 ];
 
-const WHATSAPP_DEFAULT_MESSAGE =
-  "Hello Vrindavan Properties, I am interested in your properties. Please share more details.";
-
-export const BUSINESS_CONTACT = {
-  brandName: "VRINDAVAN PROPERTIES",
-  tagline: "YOUR GOAL, OUR EXPERTISE",
-  addressLines: [
-    "Plot No. 30, Papdi Chauraha,",
-    "Chaitanya Vihar Phase 1,",
-    "Chaitanya Vihar,",
-    "Vrindavan, Uttar Pradesh – 281121, India.",
-  ],
-  phoneDisplay: "+91 9927744794",
-  phoneHref: "tel:+919927744794",
-  whatsappMessage: WHATSAPP_DEFAULT_MESSAGE,
-  whatsappHref: `https://wa.me/919927744794?text=${encodeURIComponent(
-    WHATSAPP_DEFAULT_MESSAGE
-  )}`,
-} as const;
+export const SEO_GUIDE_LINKS = [
+  { label: "Properties in Vrindavan", href: "/properties-in-vrindavan" },
+  { label: "Properties in Mathura", href: "/properties-in-mathura" },
+  { label: "Properties in Govardhan", href: "/properties-in-govardhan" },
+  { label: "Properties in Barsana", href: "/properties-in-barsana" },
+  { label: "Residential Plots in Vrindavan", href: "/residential-plots-in-vrindavan" },
+  { label: "Flats in Vrindavan", href: "/flats-in-vrindavan" },
+  { label: "Houses for Sale in Vrindavan", href: "/houses-for-sale-in-vrindavan" },
+  { label: "Property Investment in Vrindavan", href: "/property-investment-in-vrindavan" },
+  { label: "Buy Property in Vrindavan", href: "/buy-property-in-vrindavan" },
+  { label: "Sell Property in Vrindavan", href: "/sell-property-in-vrindavan" },
+] as const;

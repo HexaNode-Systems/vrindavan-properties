@@ -9,13 +9,13 @@ interface BrandLogoProps {
 }
 
 /**
- * Brand logo component rendering the official Vrindavan Properties asset
- * at /public/logo.jpeg without altering its original aspect ratio or colors.
+ * Renders the official Vrindavan Properties logo (/logo.jpeg)
+ * preserving its original proportions and brand wordmark.
  */
 export function BrandLogo({
   variant = "dark",
   showTagline = true,
-  href = "#home",
+  href = "/",
 }: BrandLogoProps) {
   const isLight = variant === "light";
 
@@ -28,20 +28,20 @@ export function BrandLogo({
       <span
         className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-sm transition-shadow duration-200 ${
           isLight
-            ? "bg-white p-1.5 shadow-sm ring-1 ring-gold/30"
-            : "bg-white"
+            ? "bg-white p-1.5 shadow-sm ring-1 ring-gold/35"
+            : "bg-white ring-1 ring-navy/10"
         }`}
       >
         <Image
-          src="/logo.jpeg"
-          alt="Vrindavan Properties — Your Goal, Our Expertise"
+          src={BUSINESS_CONTACT.logo}
+          alt={BUSINESS_CONTACT.logoAlt}
           width={1280}
           height={1280}
           priority={!isLight}
           className={
             isLight
-              ? "h-20 w-20 object-contain sm:h-24 sm:w-24"
-              : "h-14 w-14 object-contain sm:h-16 sm:w-16"
+              ? "h-16 w-16 object-contain sm:h-20 sm:w-20"
+              : "h-12 w-12 object-contain sm:h-14 sm:w-14"
           }
         />
       </span>

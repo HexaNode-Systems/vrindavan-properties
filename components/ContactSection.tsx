@@ -3,23 +3,28 @@
 import { useState } from "react";
 import {
   BUSINESS_CONTACT,
+  LOCATION_OPTIONS,
   PROPERTY_TYPE_OPTIONS,
+  buildWhatsAppUrl,
 } from "@/data/siteContent";
 
 interface ContactSectionProps {
-  interest: string;
-  message: string;
-  onInterestChange: (value: string) => void;
-  onMessageChange: (value: string) => void;
+  interest?: string;
+  message?: string;
+  defaultLocation?: string;
+  defaultIntent?: "Buy" | "Sell" | "Consultation";
+  onInterestChange?: (value: string) => void;
+  onMessageChange?: (value: string) => void;
+  heading?: string;
+  subheading?: string;
 }
 
-interface IdentityValues {
+interface FormValues {
+  intent: "Buy" | "Sell" | "Consultation";
+  location: string;
   name: string;
   phone: string;
   email: string;
-}
-
-interface FormValues extends IdentityValues {
   interest: string;
   message: string;
 }
@@ -30,6 +35,12 @@ interface FormErrors {
   email?: string;
   message?: string;
 }
+
+const INTENT_MODES: ("Buy" | "Sell" | "Consultation")[] = [
+  "Buy",
+  "Sell",
+  "Consultation",
+];
 
 function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
   return (
@@ -47,10 +58,22 @@ function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
 export function ContactSection({
   interest,
   message,
+  defaultLocation = "Vrindavan",
+  defaultIntent = "Buy",
   onInterestChange,
   onMessageChange,
+  heading = "Start Your Property Consultation",
+  subheading = "Reach out directly by phone or WhatsApp, visit our Chaitanya Vihar office, or prepare a structured buy/sell enquiry brief below.",
 }: ContactSectionProps) {
-  const [identity, setIdentity] = useState<IdentityValues>({
+  const [localInterest, setLocalInterest] = useState<string>(
+    interest ?? "Residential Plots"
+  );
+  const [localMessage, setLocalMessage] = useState<string>(message ?? "");
+  const [intent, setIntent] = useState<"Buy" | "Sell" | "Consultation">(
+    defaultIntent
+  );
+  const [location, setLocation] = useState<string>(defaultLocation);
+  const [identity, setIdentity] = useState({
     name: "",
     phone: "",
     email: "",
@@ -62,10 +85,15 @@ export function ContactSection({
   );
   const [copied, setCopied] = useState(false);
 
+  const effectiveInterest = interest ?? localInterest;
+  const effectiveMessage = message ?? localMessage;
+
   const values: FormValues = {
+    intent,
+    location,
     ...identity,
-    interest,
-    message,
+    interest: effectiveInterest,
+    message: effectiveMessage,
   };
 
   function validate(data: FormValues): FormErrors {
@@ -83,38 +111,41 @@ export function ContactSection({
         "Please enter a valid phone number (7 to 15 digits).";
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!data.email.trim()) {
-      nextErrors.email = "Please enter your email address.";
-    } else if (!emailRegex.test(data.email.trim())) {
-      nextErrors.email = "Please enter a valid email address.";
+    if (data.email.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(data.email.trim())) {
+        nextErrors.email = "Please enter a valid email address or leave blank.";
+      }
     }
 
     if (!data.message.trim() || data.message.trim().length < 10) {
       nextErrors.message =
-        "Please share your property requirements (at least 10 characters).";
+        "Please share brief property requirements (at least 10 characters).";
     }
 
     return nextErrors;
   }
 
-  function handleFieldChange(field: keyof FormValues, value: string) {
-    if (field === "interest") {
-      onInterestChange(value);
-      setValidatedSummary(null);
-      return;
-    }
+  function updateInterest(val: string) {
+    if (onInterestChange) onInterestChange(val);
+    setLocalInterest(val);
+    setValidatedSummary(null);
+  }
 
-    if (field === "message") {
-      onMessageChange(value);
-      setValidatedSummary(null);
-    } else {
-      setIdentity((prev) => ({ ...prev, [field]: value }));
-    }
+  function updateMessage(val: string) {
+    if (onMessageChange) onMessageChange(val);
+    setLocalMessage(val);
+    setValidatedSummary(null);
+    if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
+  }
 
-    if (errors[field as keyof FormErrors]) {
-      setErrors((prev) => ({ ...prev, [field]: undefined }));
-    }
+  function handleIdentityChange(
+    field: "name" | "phone" | "email",
+    val: string
+  ) {
+    setIdentity((prev) => ({ ...prev, [field]: val }));
+    setValidatedSummary(null);
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   }
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -134,47 +165,35 @@ export function ContactSection({
     }
   }
 
+  function formatEnquiryText(summary: FormValues) {
+    return [
+      "Vrindavan Properties — Property Enquiry Brief",
+      `Enquiry Mode: ${summary.intent}`,
+      `Preferred Location: ${summary.location}`,
+      `Property Type: ${summary.interest}`,
+      `Name: ${summary.name}`,
+      `Phone: ${summary.phone}`,
+      ...(summary.email ? [`Email: ${summary.email}`] : []),
+      `Requirements: ${summary.message}`,
+    ].join("\n");
+  }
+
   async function handleCopySummary() {
     if (!validatedSummary) return;
-    const text = [
-      "Vrindavan Properties — Enquiry Summary",
-      `Name: ${validatedSummary.name}`,
-      `Phone: ${validatedSummary.phone}`,
-      `Email: ${validatedSummary.email}`,
-      `Interest: ${validatedSummary.interest}`,
-      `Requirements: ${validatedSummary.message}`,
-    ].join("\n");
-
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(formatEnquiryText(validatedSummary));
       setCopied(true);
     } catch {
       setCopied(false);
     }
   }
 
-  function buildWhatsAppEnquiryUrl(summary: FormValues) {
-    const text = [
-      BUSINESS_CONTACT.whatsappMessage,
-      "",
-      `Name: ${summary.name}`,
-      `Phone: ${summary.phone}`,
-      `Email: ${summary.email}`,
-      `Property Interest: ${summary.interest}`,
-      `Requirements: ${summary.message}`,
-    ].join("\n");
-
-    return `https://wa.me/919927744794?text=${encodeURIComponent(text)}`;
-  }
-
   function handleResetForm() {
-    setIdentity({
-      name: "",
-      phone: "",
-      email: "",
-    });
-    onInterestChange("General Consultation");
-    onMessageChange("");
+    setIdentity({ name: "", phone: "", email: "" });
+    updateInterest("Residential Plots");
+    updateMessage("");
+    setIntent(defaultIntent);
+    setLocation(defaultLocation);
     setErrors({});
     setValidatedSummary(null);
     setCopied(false);
@@ -197,12 +216,10 @@ export function ContactSection({
               id="contact-heading"
               className="mt-3 font-serif text-3xl font-semibold tracking-tight text-navy sm:text-4xl"
             >
-              Start Your Property Consultation
+              {heading}
             </h2>
             <p className="mt-4 text-base leading-relaxed text-muted">
-              Reach out directly by phone or WhatsApp, visit our Vrindavan
-              office, or prepare your enquiry brief below for personalized
-              property guidance.
+              {subheading}
             </p>
 
             <div className="mt-8 rounded-md border border-navy/12 bg-white p-6 shadow-xs sm:p-7">
@@ -213,6 +230,9 @@ export function ContactSection({
                 <h3 className="mt-1 font-serif text-lg font-semibold text-navy">
                   {BUSINESS_CONTACT.brandName}
                 </h3>
+                <p className="mt-0.5 text-xs text-muted">
+                  Founder: {BUSINESS_CONTACT.founder.name}
+                </p>
               </div>
 
               <dl className="mt-5 space-y-5 text-sm">
@@ -290,20 +310,6 @@ export function ContactSection({
                   href={BUSINESS_CONTACT.phoneHref}
                   className="inline-flex items-center justify-center gap-2 rounded-sm border border-navy bg-white px-4 py-2.5 text-xs font-semibold tracking-wide text-navy transition-colors hover:bg-navy hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                 >
-                  <svg
-                    className="h-4 w-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z"
-                    />
-                  </svg>
                   Call {BUSINESS_CONTACT.phoneDisplay}
                 </a>
                 <a
@@ -322,13 +328,44 @@ export function ContactSection({
           {/* Property Enquiry Form Column */}
           <div className="lg:col-span-7">
             <div className="rounded-md border border-navy/12 bg-white p-6 shadow-sm sm:p-9">
-              <h3 className="font-serif text-2xl font-semibold text-navy">
-                Property Enquiry Form
-              </h3>
-              <p className="mt-1.5 text-sm text-muted">
-                Complete the fields below to validate your property enquiry
-                brief or send it directly via WhatsApp.
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-serif text-2xl font-semibold text-navy">
+                    Property Enquiry Brief
+                  </h3>
+                  <p className="mt-1 text-sm text-muted">
+                    Prepare your buy, sell, or consultation brief to send directly
+                    on WhatsApp.
+                  </p>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Enquiry Mode"
+                  className="inline-flex rounded-sm bg-surface p-1"
+                >
+                  {INTENT_MODES.map((mode) => {
+                    const active = intent === mode;
+                    return (
+                      <button
+                        key={mode}
+                        type="button"
+                        onClick={() => {
+                          setIntent(mode);
+                          setValidatedSummary(null);
+                        }}
+                        className={`rounded-sm px-3.5 py-1.5 text-xs font-semibold tracking-wide transition-colors ${
+                          active
+                            ? "bg-navy text-white shadow-xs"
+                            : "text-foreground/75 hover:text-navy"
+                        }`}
+                      >
+                        {mode}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               {validatedSummary ? (
                 <div
@@ -342,40 +379,61 @@ export function ContactSection({
                     </span>
                     <div>
                       <h4 className="font-serif text-lg font-semibold text-navy">
-                        Enquiry Validated — Send via WhatsApp or Copy Summary
+                        Enquiry Brief Ready — Send via WhatsApp or Call
                       </h4>
                       <p className="mt-1.5 text-sm leading-relaxed text-foreground/85">
-                        Your form details passed validation. Because no backend
-                        email or CRM endpoint is configured in this repository,
-                        this form does not auto-transmit in the background—use
-                        the WhatsApp button below to send your brief directly.
+                        Your details passed validation. Because this website uses
+                        direct WhatsApp and phone consultation without a
+                        background email server, please tap{" "}
+                        <strong className="text-navy">Send via WhatsApp</strong>{" "}
+                        below so we receive your brief immediately.
                       </p>
                     </div>
                   </div>
 
                   <div className="mt-5 rounded-sm border border-navy/10 bg-white p-4 text-sm">
                     <p className="text-xs font-semibold tracking-wider text-gold uppercase">
-                      Validated Enquiry Brief
+                      Prepared Enquiry Summary
                     </p>
                     <dl className="mt-3 space-y-1.5 text-foreground/90">
                       <div>
-                        <dt className="inline font-semibold text-navy">Name: </dt>
-                        <dd className="inline">{validatedSummary.name}</dd>
-                      </div>
-                      <div>
-                        <dt className="inline font-semibold text-navy">Phone: </dt>
-                        <dd className="inline">{validatedSummary.phone}</dd>
-                      </div>
-                      <div>
-                        <dt className="inline font-semibold text-navy">Email: </dt>
-                        <dd className="inline">{validatedSummary.email}</dd>
+                        <dt className="inline font-semibold text-navy">
+                          Mode:{" "}
+                        </dt>
+                        <dd className="inline">{validatedSummary.intent}</dd>
                       </div>
                       <div>
                         <dt className="inline font-semibold text-navy">
-                          Interest:{" "}
+                          Location:{" "}
+                        </dt>
+                        <dd className="inline">{validatedSummary.location}</dd>
+                      </div>
+                      <div>
+                        <dt className="inline font-semibold text-navy">
+                          Category:{" "}
                         </dt>
                         <dd className="inline">{validatedSummary.interest}</dd>
                       </div>
+                      <div>
+                        <dt className="inline font-semibold text-navy">
+                          Name:{" "}
+                        </dt>
+                        <dd className="inline">{validatedSummary.name}</dd>
+                      </div>
+                      <div>
+                        <dt className="inline font-semibold text-navy">
+                          Phone:{" "}
+                        </dt>
+                        <dd className="inline">{validatedSummary.phone}</dd>
+                      </div>
+                      {validatedSummary.email && (
+                        <div>
+                          <dt className="inline font-semibold text-navy">
+                            Email:{" "}
+                          </dt>
+                          <dd className="inline">{validatedSummary.email}</dd>
+                        </div>
+                      )}
                       <div>
                         <dt className="block font-semibold text-navy">
                           Requirements:
@@ -389,7 +447,9 @@ export function ContactSection({
 
                   <div className="mt-5 flex flex-wrap gap-3">
                     <a
-                      href={buildWhatsAppEnquiryUrl(validatedSummary)}
+                      href={buildWhatsAppUrl(
+                        formatEnquiryText(validatedSummary)
+                      )}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center justify-center gap-2 rounded-sm bg-navy px-5 py-2.5 text-xs font-semibold tracking-wide text-white transition-colors hover:bg-navy-dark"
@@ -429,6 +489,62 @@ export function ContactSection({
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label
+                        htmlFor="enquiry-location"
+                        className="block text-xs font-semibold tracking-wider text-navy uppercase"
+                      >
+                        Preferred Location
+                      </label>
+                      <select
+                        id="enquiry-location"
+                        name="location"
+                        value={location}
+                        onChange={(e) => setLocation(e.target.value)}
+                        className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-4 py-2.5 text-sm text-foreground transition-colors focus:border-gold focus:bg-white focus:outline-none"
+                      >
+                        {LOCATION_OPTIONS.filter((o) => o.value !== "all").map(
+                          (opt) => (
+                            <option key={opt.value} value={opt.label}>
+                              {opt.label}
+                            </option>
+                          )
+                        )}
+                        <option value="Flexible Across Braj Region">
+                          Flexible Across Braj Region
+                        </option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="enquiry-interest"
+                        className="block text-xs font-semibold tracking-wider text-navy uppercase"
+                      >
+                        Property Category
+                      </label>
+                      <select
+                        id="enquiry-interest"
+                        name="interest"
+                        value={effectiveInterest}
+                        onChange={(e) => updateInterest(e.target.value)}
+                        className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-4 py-2.5 text-sm text-foreground transition-colors focus:border-gold focus:bg-white focus:outline-none"
+                      >
+                        {PROPERTY_TYPE_OPTIONS.filter(
+                          (o) => o.value !== "All"
+                        ).map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                        <option value="General Consultation">
+                          General Consultation
+                        </option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                    <div>
+                      <label
                         htmlFor="enquiry-name"
                         className="block text-xs font-semibold tracking-wider text-navy uppercase"
                       >
@@ -442,7 +558,7 @@ export function ContactSection({
                         required
                         value={values.name}
                         onChange={(e) =>
-                          handleFieldChange("name", e.target.value)
+                          handleIdentityChange("name", e.target.value)
                         }
                         aria-invalid={Boolean(errors.name)}
                         aria-describedby={
@@ -470,7 +586,8 @@ export function ContactSection({
                         htmlFor="enquiry-phone"
                         className="block text-xs font-semibold tracking-wider text-navy uppercase"
                       >
-                        Phone Number <span className="text-gold">*</span>
+                        Phone / WhatsApp Number{" "}
+                        <span className="text-gold">*</span>
                       </label>
                       <input
                         id="enquiry-phone"
@@ -480,13 +597,13 @@ export function ContactSection({
                         required
                         value={values.phone}
                         onChange={(e) =>
-                          handleFieldChange("phone", e.target.value)
+                          handleIdentityChange("phone", e.target.value)
                         }
                         aria-invalid={Boolean(errors.phone)}
                         aria-describedby={
                           errors.phone ? "enquiry-phone-error" : undefined
                         }
-                        placeholder="Enter your phone number"
+                        placeholder="+91 XXXXX XXXXX"
                         className={`mt-1.5 w-full rounded-sm border px-4 py-2.5 text-sm text-foreground transition-colors focus:outline-none ${
                           errors.phone
                             ? "border-red-600 bg-red-50/40 focus:border-red-600"
@@ -504,73 +621,41 @@ export function ContactSection({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                      <label
-                        htmlFor="enquiry-email"
-                        className="block text-xs font-semibold tracking-wider text-navy uppercase"
+                  <div>
+                    <label
+                      htmlFor="enquiry-email"
+                      className="block text-xs font-semibold tracking-wider text-navy uppercase"
+                    >
+                      Email Address (Optional)
+                    </label>
+                    <input
+                      id="enquiry-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      value={values.email}
+                      onChange={(e) =>
+                        handleIdentityChange("email", e.target.value)
+                      }
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={
+                        errors.email ? "enquiry-email-error" : undefined
+                      }
+                      placeholder="you@example.com (optional)"
+                      className={`mt-1.5 w-full rounded-sm border px-4 py-2.5 text-sm text-foreground transition-colors focus:outline-none ${
+                        errors.email
+                          ? "border-red-600 bg-red-50/40 focus:border-red-600"
+                          : "border-navy/15 bg-surface focus:border-gold focus:bg-white"
+                      }`}
+                    />
+                    {errors.email && (
+                      <p
+                        id="enquiry-email-error"
+                        className="mt-1.5 text-xs text-red-700"
                       >
-                        Email Address <span className="text-gold">*</span>
-                      </label>
-                      <input
-                        id="enquiry-email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        required
-                        value={values.email}
-                        onChange={(e) =>
-                          handleFieldChange("email", e.target.value)
-                        }
-                        aria-invalid={Boolean(errors.email)}
-                        aria-describedby={
-                          errors.email ? "enquiry-email-error" : undefined
-                        }
-                        placeholder="you@example.com"
-                        className={`mt-1.5 w-full rounded-sm border px-4 py-2.5 text-sm text-foreground transition-colors focus:outline-none ${
-                          errors.email
-                            ? "border-red-600 bg-red-50/40 focus:border-red-600"
-                            : "border-navy/15 bg-surface focus:border-gold focus:bg-white"
-                        }`}
-                      />
-                      {errors.email && (
-                        <p
-                          id="enquiry-email-error"
-                          className="mt-1.5 text-xs text-red-700"
-                        >
-                          {errors.email}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label
-                        htmlFor="enquiry-interest"
-                        className="block text-xs font-semibold tracking-wider text-navy uppercase"
-                      >
-                        Property Interest
-                      </label>
-                      <select
-                        id="enquiry-interest"
-                        name="interest"
-                        value={values.interest}
-                        onChange={(e) =>
-                          handleFieldChange("interest", e.target.value)
-                        }
-                        className="mt-1.5 w-full rounded-sm border border-navy/15 bg-surface px-4 py-2.5 text-sm text-foreground transition-colors focus:border-gold focus:bg-white focus:outline-none"
-                      >
-                        <option value="General Consultation">
-                          General Consultation
-                        </option>
-                        {PROPERTY_TYPE_OPTIONS.filter(
-                          (o) => o.value !== "All"
-                        ).map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                        {errors.email}
+                      </p>
+                    )}
                   </div>
 
                   <div>
@@ -578,7 +663,7 @@ export function ContactSection({
                       htmlFor="enquiry-message"
                       className="block text-xs font-semibold tracking-wider text-navy uppercase"
                     >
-                      Message &amp; Requirements{" "}
+                      Requirements &amp; Preferred Visit Timeline{" "}
                       <span className="text-gold">*</span>
                     </label>
                     <textarea
@@ -587,14 +672,16 @@ export function ContactSection({
                       rows={4}
                       required
                       value={values.message}
-                      onChange={(e) =>
-                        handleFieldChange("message", e.target.value)
-                      }
+                      onChange={(e) => updateMessage(e.target.value)}
                       aria-invalid={Boolean(errors.message)}
                       aria-describedby={
                         errors.message ? "enquiry-message-error" : undefined
                       }
-                      placeholder="Share your preferred location, property category, timeline, or visit request..."
+                      placeholder={
+                        intent === "Sell"
+                          ? "Share property location, size, property type (plot/flat/house), and ownership status..."
+                          : "Share your preferred area in Vrindavan/Braj, size range, budget comfort, or site-visit dates..."
+                      }
                       className={`mt-1.5 w-full rounded-sm border px-4 py-2.5 text-sm text-foreground transition-colors focus:outline-none ${
                         errors.message
                           ? "border-red-600 bg-red-50/40 focus:border-red-600"
@@ -613,14 +700,14 @@ export function ContactSection({
 
                   <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs text-muted">
-                      Validates your enquiry brief and prepares it for WhatsApp
-                      or copying.
+                      Prepares a verified brief you can send directly on
+                      WhatsApp—no fake auto-submission.
                     </p>
                     <button
                       type="submit"
                       className="inline-flex items-center justify-center gap-2 rounded-sm bg-navy px-7 py-3 text-sm font-semibold tracking-wide text-white shadow-sm transition-all duration-200 hover:bg-navy-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2"
                     >
-                      Validate Enquiry
+                      Prepare WhatsApp Enquiry
                     </button>
                   </div>
                 </form>

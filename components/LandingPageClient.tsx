@@ -6,17 +6,15 @@ import { HeroSection } from "@/components/HeroSection";
 import { TrustIndicators } from "@/components/TrustIndicators";
 import { FeaturedProperties } from "@/components/FeaturedProperties";
 import { PropertyCategories } from "@/components/PropertyCategories";
-import { AboutSection } from "@/components/AboutSection";
+import { BrajLocationsSection } from "@/components/BrajLocationsSection";
+import { FounderSection } from "@/components/FounderSection";
 import { WhyChooseUs } from "@/components/WhyChooseUs";
 import { HowItWorks } from "@/components/HowItWorks";
-import { TestimonialsSection } from "@/components/TestimonialsSection";
+import { ClientRelationshipsSection } from "@/components/ClientRelationshipsSection";
+import { BlogPreviewSection } from "@/components/BlogPreviewSection";
 import { ContactSection } from "@/components/ContactSection";
 import { Footer } from "@/components/Footer";
-import type {
-  DemoListing,
-  PropertyCategoryType,
-  SearchCriteria,
-} from "@/data/siteContent";
+import type { PropertyCategoryType, SearchCriteria } from "@/data/siteContent";
 
 export function LandingPageClient() {
   const [activeCriteria, setActiveCriteria] = useState<SearchCriteria | null>(
@@ -24,9 +22,8 @@ export function LandingPageClient() {
   );
   const [selectedCategory, setSelectedCategory] =
     useState<PropertyCategoryType>("All");
-  const [contactInterest, setContactInterest] = useState<string>(
-    "General Consultation"
-  );
+  const [contactInterest, setContactInterest] =
+    useState<string>("Residential Plots");
   const [contactMessage, setContactMessage] = useState<string>("");
 
   function handleApplySearch(criteria: SearchCriteria) {
@@ -44,13 +41,12 @@ export function LandingPageClient() {
     setSelectedCategory("All");
   }
 
-  function handleEnquireListing(listing: DemoListing) {
-    setContactInterest(listing.category);
-    setContactMessage(
-      (prev) =>
-        prev ||
-        `I would like verified property options and consultation details regarding ${listing.category}.`
-    );
+  function handleRequestConsultation(prefill: {
+    interest: string;
+    message: string;
+  }) {
+    setContactInterest(prefill.interest);
+    setContactMessage(prefill.message);
     const contactEl = document.getElementById("contact");
     if (contactEl) {
       contactEl.scrollIntoView({ behavior: "smooth" });
@@ -68,13 +64,15 @@ export function LandingPageClient() {
           selectedCategory={selectedCategory}
           onSelectCategory={handleSelectCategory}
           onResetFilters={handleResetFilters}
-          onEnquireListing={handleEnquireListing}
+          onRequestConsultation={handleRequestConsultation}
         />
-        <PropertyCategories onSelectCategory={handleSelectCategory} />
-        <AboutSection />
+        <PropertyCategories />
+        <FounderSection showAboutLink />
+        <BrajLocationsSection />
         <WhyChooseUs />
         <HowItWorks />
-        <TestimonialsSection />
+        <ClientRelationshipsSection />
+        <BlogPreviewSection />
         <ContactSection
           interest={contactInterest}
           message={contactMessage}

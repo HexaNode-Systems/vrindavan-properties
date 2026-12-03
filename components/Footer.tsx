@@ -1,34 +1,31 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
-import { BUSINESS_CONTACT, NAV_LINKS } from "@/data/siteContent";
-
-const SECONDARY_LINKS = [
-  { label: "Property Categories", href: "#categories" },
-  { label: "Why Choose Us", href: "#why-choose-us" },
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "Testimonials", href: "#testimonials" },
-] as const;
+import {
+  BUSINESS_CONTACT,
+  NAV_LINKS,
+  SEO_GUIDE_LINKS,
+} from "@/data/siteContent";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-navy-dark text-white">
+    <footer className="border-t border-white/10 bg-navy-dark pb-16 text-white md:pb-0">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
-          <div className="lg:col-span-5">
-            <BrandLogo variant="light" showTagline />
+          <div className="lg:col-span-4">
+            <BrandLogo variant="light" showTagline href="/" />
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/75">
-              Dedicated to helping individuals, families, and businesses
-              navigate residential, commercial, plot, and investment properties
-              with transparency and personalized guidance.
+              A dedicated real estate consultancy serving buyers and property
+              owners across Vrindavan, Mathura, Govardhan, and Barsana with
+              transparent communication and personalized guidance.
             </p>
             <p className="mt-4 text-xs tracking-[0.18em] text-gold-light uppercase">
               {BUSINESS_CONTACT.tagline}
             </p>
           </div>
 
-          <div className="lg:col-span-3">
+          <div className="lg:col-span-2">
             <h3 className="text-xs font-semibold tracking-[0.2em] text-gold-light uppercase">
-              Navigation
+              Quick Links
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               {NAV_LINKS.map((link) => (
@@ -41,7 +38,31 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
-              {SECONDARY_LINKS.map((link) => (
+              <li>
+                <Link
+                  href="/buy-property-in-vrindavan"
+                  className="text-white/75 transition-colors hover:text-gold-light"
+                >
+                  Buy Property
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/sell-property-in-vrindavan"
+                  className="text-white/75 transition-colors hover:text-gold-light"
+                >
+                  Sell Property
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <h3 className="text-xs font-semibold tracking-[0.2em] text-gold-light uppercase">
+              Braj Property Guides
+            </h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {SEO_GUIDE_LINKS.slice(0, 8).map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
@@ -54,9 +75,9 @@ export function Footer() {
             </ul>
           </div>
 
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <h3 className="text-xs font-semibold tracking-[0.2em] text-gold-light uppercase">
-              Contact Information
+              Official Contact
             </h3>
             <ul className="mt-4 space-y-4 text-sm text-white/80">
               <li>
@@ -102,8 +123,8 @@ export function Footer() {
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-white/60 sm:flex-row sm:items-center">
           <p>&copy; 2026 Vrindavan Properties. All rights reserved.</p>
           <p>
-            Sample showcase cards and placeholder testimonial structures are
-            displayed until verified inventory and client reviews are published.
+            Founder: {BUSINESS_CONTACT.founder.name} &middot; Serving Vrindavan,
+            Mathura, Govardhan &amp; Barsana.
           </p>
         </div>
       </div>
